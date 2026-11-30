@@ -148,6 +148,19 @@ footer :focus-visible{outline-color:var(--white)}
 .part-h{display:flex;align-items:baseline;gap:10px;font-size:21px;font-weight:800;line-height:1.35}
 .part-n{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:var(--ink-dim)}
 .lead{margin-top:var(--s-6)}
+/* deck download (s08, s10, s12) */
+.ses-deck{display:flex;gap:var(--s-4);align-items:flex-start;margin-top:var(--s-6);padding:var(--s-5);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-card);max-width:var(--measure)}
+.deck-ico{flex:none;width:32px;height:32px;color:var(--blue);margin-top:2px}
+.deck-body{min-width:0}
+.deck-h{font-size:19px;font-weight:800;line-height:1.35}
+.deck-note{font-size:16px;line-height:1.7;margin-top:4px;color:var(--ink)}
+.deck-btn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:48px;margin-top:var(--s-3);padding:8px 18px;border-radius:var(--r-btn);background:var(--blue);color:var(--white);font:700 16px 'Heebo',sans-serif;text-decoration:none;transition:background-color .2s var(--ease)}
+.deck-btn:hover{background:var(--blue-deep)}
+.deck-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.deck-btn .ico{width:20px;height:20px}
+.deck-meta{font-weight:500;font-size:14px;opacity:.9}
+@media print{.ses-deck{display:none}}
+
 .lead p{font-size:19.5px;line-height:1.8;max-width:var(--measure);margin-top:var(--s-3);text-wrap:pretty}
 
 .part{margin-top:var(--s-6);border-top:1px solid var(--line)}
@@ -1251,6 +1264,7 @@ html{scrollbar-color:#C3CFEF var(--white);accent-color:var(--blue)}
 <article class="container ses-page" aria-labelledby="ses-h">
 <ul class="ses-people" role="list" aria-label="דוברים"><li><b><bdi>Louis Everett</bdi></b>, מנהל שותף מייסד של העל-יסודי ב-<bdi class="lw">Reach Academy Hanworth Park</bdi></li><li><b><bdi>Harpreet Dhillon</bdi></b>, מנהלת שותפה של היסודי ב-<bdi>Reach Academy Feltham</bdi></li><li><b><bdi>Sarah Bainbridge</bdi></b>, חברת ההנהלה הבכירה של <bdi>Reach</bdi>, שמארחת את ימי הביקור</li><li><b><bdi>Manjit More</bdi></b>, מנהלת שותפה של העל-יסודי ב-<bdi>Reach Academy Feltham</bdi></li></ul><p class="ses-place"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><bdi class="lw">Reach Academy Hanworth Park, Feltham</bdi></p>
 <section class="lead" aria-labelledby="lead-h"><h2 class="part-h" id="lead-h">בקצרה</h2><p>את יום הביקור ב-<bdi>Reach</bdi> פתח צוות ההנהלה בהצגה של הרשת, שני בתי ספר בפלתם שבמערב לונדון. לואי אוורט והרפריט דילון, שניים מהמנהלים השותפים, תיארו בית ספר שילדים לומדים בו מגיל שנתיים ועד 18, ובראש כל בית ספר עומדים שני מנהלים שותפים. כל החלטה נבחנת שם מול חזון אחד: שכל ילד יצא לחיים של בחירה והזדמנות. התוצאות גבוהות בהרבה מהממוצע הארצי, ובכל זאת אמרו שהם רחוקים מלהיות מרוצים, כי עוד לא כל הילדים מגיעים ליעד.</p></section>
+
 <!-- s03 · archetype: layers, "building" variant (.ig-bld). Source: 20-draft/sessions/s03.json, infographic.
      DOM order follows content.reading_order (bottom to top): foundation, floors 1 to 5, roof.
      CSS grid areas place the roof on top and floor 5 highest; the side arrow sits beside the floors. -->

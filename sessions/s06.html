@@ -148,6 +148,19 @@ footer :focus-visible{outline-color:var(--white)}
 .part-h{display:flex;align-items:baseline;gap:10px;font-size:21px;font-weight:800;line-height:1.35}
 .part-n{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:var(--ink-dim)}
 .lead{margin-top:var(--s-6)}
+/* deck download (s08, s10, s12) */
+.ses-deck{display:flex;gap:var(--s-4);align-items:flex-start;margin-top:var(--s-6);padding:var(--s-5);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-card);max-width:var(--measure)}
+.deck-ico{flex:none;width:32px;height:32px;color:var(--blue);margin-top:2px}
+.deck-body{min-width:0}
+.deck-h{font-size:19px;font-weight:800;line-height:1.35}
+.deck-note{font-size:16px;line-height:1.7;margin-top:4px;color:var(--ink)}
+.deck-btn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:48px;margin-top:var(--s-3);padding:8px 18px;border-radius:var(--r-btn);background:var(--blue);color:var(--white);font:700 16px 'Heebo',sans-serif;text-decoration:none;transition:background-color .2s var(--ease)}
+.deck-btn:hover{background:var(--blue-deep)}
+.deck-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.deck-btn .ico{width:20px;height:20px}
+.deck-meta{font-weight:500;font-size:14px;opacity:.9}
+@media print{.ses-deck{display:none}}
+
 .lead p{font-size:19.5px;line-height:1.8;max-width:var(--measure);margin-top:var(--s-3);text-wrap:pretty}
 
 .part{margin-top:var(--s-6);border-top:1px solid var(--line)}
@@ -1251,6 +1264,7 @@ html{scrollbar-color:#C3CFEF var(--white);accent-color:var(--blue)}
 <article class="container ses-page" aria-labelledby="ses-h">
 <ul class="ses-people" role="list" aria-label="דוברים"><li><b><bdi>Michael Gove</bdi></b>, לורד, עורך <bdi>The Spectator</bdi>, שר החינוך של אנגליה בשנים 2010 עד 2014</li></ul><p class="ses-place"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><bdi>Westminster</bdi></p>
 <section class="lead" aria-labelledby="lead-h"><h2 class="part-h" id="lead-h">בקצרה</h2><p>לורד מייקל גוב, שר החינוך של אנגליה בשנים 2010 עד 2014 וכיום עורך <bdi>The Spectator</bdi>, ענה במשך כ-40 דקות על שאלות של מייקל סלווינסקי, מנחה המסע מטעם ארגון מטריה, ושל חברי המשלחת. הוא הסביר מה הניע את הרפורמות שהוביל: פתיחת המערכת לבתי ספר שמנוהלים באופן עצמאי, תוכנית לימודים שאפתנית, מבחנים חיצוניים ומשיכה של בוגרים מצטיינים להוראה. המסר שחזר לאורך כל השיחה היה שאין צעד אחד שמשפר מערכת חינוך. צריך כמה רכיבים שפועלים יחד, ובכל החלטה לשאול מה טוב לילדים ומה אומרות הראיות.</p></section>
+
 <!-- s06 · archetype: other, "wheel" (.ig-wheel). Source: 20-draft/sessions/s06.json, infographic.
      Hub first in DOM, then the six spokes in the order Gove listed them (1 to 3 on the start side, 4 to 6 on the end side).
      The spokes SVG is decorative only; every relation is in the text. Under 720px: hub on top, spokes in one column. -->

@@ -148,6 +148,19 @@ footer :focus-visible{outline-color:var(--white)}
 .part-h{display:flex;align-items:baseline;gap:10px;font-size:21px;font-weight:800;line-height:1.35}
 .part-n{font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;color:var(--ink-dim)}
 .lead{margin-top:var(--s-6)}
+/* deck download (s08, s10, s12) */
+.ses-deck{display:flex;gap:var(--s-4);align-items:flex-start;margin-top:var(--s-6);padding:var(--s-5);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-card);max-width:var(--measure)}
+.deck-ico{flex:none;width:32px;height:32px;color:var(--blue);margin-top:2px}
+.deck-body{min-width:0}
+.deck-h{font-size:19px;font-weight:800;line-height:1.35}
+.deck-note{font-size:16px;line-height:1.7;margin-top:4px;color:var(--ink)}
+.deck-btn{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-height:48px;margin-top:var(--s-3);padding:8px 18px;border-radius:var(--r-btn);background:var(--blue);color:var(--white);font:700 16px 'Heebo',sans-serif;text-decoration:none;transition:background-color .2s var(--ease)}
+.deck-btn:hover{background:var(--blue-deep)}
+.deck-btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.deck-btn .ico{width:20px;height:20px}
+.deck-meta{font-weight:500;font-size:14px;opacity:.9}
+@media print{.ses-deck{display:none}}
+
 .lead p{font-size:19.5px;line-height:1.8;max-width:var(--measure);margin-top:var(--s-3);text-wrap:pretty}
 
 .part{margin-top:var(--s-6);border-top:1px solid var(--line)}
