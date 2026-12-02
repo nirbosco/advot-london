@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מצגת מהמסע · אדוות לונדון</title>
+<meta name="description" content="בחרו מפגשים, ערכו את השקפים והורידו מצגת PowerPoint במסגרת של אדוות.">
+<meta name="theme-color" content="#0048FF">
+<meta property="og:type" content="website">
+<meta property="og:title" content="מצגת מהמסע · אדוות לונדון">
+<meta property="og:description" content="בחרו מפגשים, ערכו את השקפים והורידו מצגת PowerPoint במסגרת של אדוות.">
+<meta property="og:image" content="https://london.hotam.tech/assets/advot-logo.png">
+<meta property="og:url" content="https://london.hotam.tech/deck-maker.html">
+<link rel="icon" type="image/png" href="assets/advot-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/deck-maker/deck-maker.css">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+
+<header>
+  <div class="container nav-inner">
+    <a class="brand" href="index.html"><img src="assets/advot-logo.png" alt="אדוות · מנהיגות מחוללת שינוי" width="102" height="34"></a>
+    <a class="back" href="sessions.html" aria-label="חזרה לסיכומי המפגשים"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="back-txt">חזרה לסיכומי המפגשים</span></a>
+  </div>
+</header>
+
+<section class="art-hero dm-hero">
+  <img class="rip" src="assets/ripples-white-sm.webp" alt="" decoding="async">
+  <div class="container"><div class="hero-inner">
+    <h1>מצגת מהמסע ללונדון</h1>
+    <p class="hero-lede">בחרו מפגשים, ערכו את השקפים והורידו מצגת <bdi>PowerPoint</bdi> במסגרת של אדוות.</p>
+  </div></div>
+</section>
+
+<nav class="steps" aria-label="שלבי הכנת המצגת">
+  <div class="container">
+    <ol role="list">
+      <li><button type="button" class="step-btn" data-go="1"><span class="step-n" aria-hidden="true">1</span><span class="step-t">בחירת מפגשים</span></button></li>
+      <li><button type="button" class="step-btn" data-go="2"><span class="step-n" aria-hidden="true">2</span><span class="step-t">עריכת השקפים</span></button></li>
+      <li><button type="button" class="step-btn" data-go="3"><span class="step-n" aria-hidden="true">3</span><span class="step-t">הורדה</span></button></li>
+    </ol>
+  </div>
+</nav>
+
+<main id="main" tabindex="-1">
+  <p class="container dm-restored" id="restored" role="status" hidden></p>
+  <noscript><p class="container dm-noscript">כדי להכין מצגת צריך להפעיל JavaScript בדפדפן.</p></noscript>
+
+  <!-- step 1 -->
+  <section class="container dm-step" id="step-1" aria-labelledby="step-1-h" hidden>
+    <h2 class="sec-h" id="step-1-h" tabindex="-1">בחירת מפגשים</h2>
+    <p class="dm-help">סמנו את המפגשים שתרצו להציג. כל מפגש יהיה שקף אחד.</p>
+    <div class="sel-tools">
+      <button type="button" class="btn btn-ghost" id="sel-all">בחירת הכול</button>
+      <button type="button" class="btn btn-ghost" id="sel-clear">ניקוי הבחירה</button>
+    </div>
+    <div id="sel-days"></div>
+    <div class="actbar">
+      <p class="actbar-msg" id="sel-count" role="status" aria-live="polite"></p>
+      <p class="dm-empty" id="sel-empty" tabindex="-1" hidden>עוד לא בחרתם מפגשים. סמנו לפחות מפגש אחד כדי לבנות את המצגת.</p>
+      <div class="actbar-btns"><button type="button" class="btn btn-primary" id="to-edit">המשך לעריכה<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>
+    </div>
+  </section>
+
+  <!-- step 2 -->
+  <section class="container dm-step" id="step-2" aria-labelledby="step-2-h" hidden>
+    <h2 class="sec-h" id="step-2-h" tabindex="-1">עריכת השקפים</h2>
+    <fieldset class="extras">
+      <legend>שקפים נוספים</legend>
+      <label class="tgl"><input type="checkbox" data-extra="week"><span class="tgl-box" aria-hidden="true"></span><span><span class="tgl-t">להוסיף שקף "השבוע בקצרה"</span><span class="tgl-h">שקף אחד שמראה מה עשינו בכל יום.</span></span></label>
+      <label class="tgl"><input type="checkbox" data-extra="questions"><span class="tgl-box" aria-hidden="true"></span><span><span class="tgl-t">להוסיף שקף "שאלות לשולחן שלנו"</span><span class="tgl-h">שאלות לדיון מהמפגשים שבחרתם. אפשר למחוק, לערוך ולהוסיף.</span></span></label>
+      <label class="tgl"><input type="checkbox" data-extra="more"><span class="tgl-box" aria-hidden="true"></span><span><span class="tgl-t">להוסיף שקף "להעמקה"</span><span class="tgl-h">קישור לסיכומים המלאים באתר.</span></span></label>
+    </fieldset>
+    <p class="dm-help">לחיצה על טקסט בתצוגת השקף מעבירה לשדה שלו.</p>
+    <nav class="ovw-nav" aria-label="השקפים במצגת"><ol class="ovw" id="ovw" role="list"></ol></nav>
+    <ol class="slides" id="slides" role="list"></ol>
+    <div class="add-row"><button type="button" class="btn btn-ghost" id="add-slide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>הוספת שקף</button></div>
+    <div class="actbar">
+      <div class="actbar-btns">
+        <button type="button" class="btn btn-ghost" data-go="1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>חזרה לבחירה</button>
+        <button type="button" class="btn btn-primary" data-go="3">המשך להורדה<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- step 3 -->
+  <section class="container dm-step" id="step-3" aria-labelledby="step-3-h" hidden>
+    <h2 class="sec-h" id="step-3-h" tabindex="-1">הורדה</h2>
+    <div class="dl-panel">
+      <p class="dl-sum" id="dl-sum"></p>
+      <div class="dl-check" id="dl-check" role="status" hidden></div>
+      <button type="button" class="btn btn-primary btn-lg" id="dl-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>הורדת המצגת (<bdi>PowerPoint</bdi>)</span></button>
+      <div class="dl-status" id="dl-status" role="status" aria-live="polite"></div>
+      <p class="dl-font">המצגת משתמשת בגופן <bdi>Heebo</bdi>. אם הוא לא מותקן אצלכם, <bdi>PowerPoint</bdi> יציג גופן אחר. אפשר להוריד אותו בחינם מ-<bdi>Google Fonts</bdi>. <a href="https://fonts.google.com/specimen/Heebo" target="_blank" rel="noopener">להורדת הגופן<span class="sr-only"> (נפתח בלשונית חדשה)</span></a></p>
+    </div>
+    <ol class="dl-grid" id="dl-grid" role="list"></ol>
+    <div class="actbar">
+      <div class="actbar-btns"><button type="button" class="btn btn-ghost" data-go="2"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>חזרה לעריכה</button></div>
+    </div>
+  </section>
+
+  <aside class="container draftbar" aria-label="טיוטה">
+    <p><span class="draft-t">הטיוטה נשמרת בדפדפן הזה.</span> במחשב אחר או בדפדפן אחר היא לא תופיע.</p>
+    <button type="button" class="btn btn-quiet" id="reset-open">התחלה מחדש</button>
+  </aside>
+</main>
+
+<footer>
+  <img class="ripples-f" src="assets/ripples-white-sm.webp" alt="" loading="lazy" decoding="async">
+  <div class="container f-inner">
+    <div class="f-brand">
+      <img src="assets/advot-logo-white.png" alt="אדוות · מנהיגות מחוללת שינוי" width="156" height="52">
+      <span class="sep"></span>
+      <div class="f-text">אדוות · מנהיגות מחוללת שינוי<br>משלחת לונדון · 22 עד 26 בנובמבר 2026</div>
+    </div>
+    <a class="f-link" href="glossary.html">למילון המושגים של המסע</a>
+  </div>
+</footer>
+
+<!-- photo picker -->
+<dialog class="dlg dlg-photo" id="photo-dlg" aria-labelledby="photo-dlg-h">
+  <div class="dlg-head">
+    <h2 id="photo-dlg-h">בחירת תמונה</h2>
+    <button type="button" class="icon-btn" data-close aria-label="סגירה"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="מקור התמונה">
+    <button type="button" role="tab" id="tab-album" aria-controls="panel-album" aria-selected="true">מהאלבום</button>
+    <button type="button" role="tab" id="tab-device" aria-controls="panel-device" aria-selected="false" tabindex="-1">מהמחשב</button>
+  </div>
+  <div class="dlg-body">
+    <div role="tabpanel" id="panel-album" aria-labelledby="tab-album">
+      <p class="dlg-hint">תמונות שנבחרו מאלבום המשלחת, בלי תלמידים.</p>
+      <ul class="thumbs" id="thumbs" role="list"></ul>
+    </div>
+    <div role="tabpanel" id="panel-device" aria-labelledby="tab-device" hidden>
+      <label class="drop" id="drop">
+        <input type="file" id="file-in" accept="image/jpeg,image/png" class="sr-only">
+        <svg class="ico drop-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>
+        <span class="drop-t">גררו לכאן תמונה, או לחצו כדי לבחור קובץ מהמחשב או מהטלפון.</span>
+        <span class="drop-f"><bdi>JPG</bdi> או <bdi>PNG</bdi></span>
+      </label>
+      <p class="dm-err" id="up-err" role="alert" hidden></p>
+      <div class="up-prev" id="up-prev" hidden></div>
+      <p class="dlg-hint">התמונות שאתם מעלים נשארות במכשיר שלכם ולא נשמרות בשום שרת.</p>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-ghost" id="photo-none">בלי תמונה</button>
+    <button type="button" class="btn btn-primary" id="photo-done">בחירה</button>
+  </div>
+</dialog>
+
+<!-- reset confirm -->
+<dialog class="dlg dlg-confirm" id="reset-dlg" role="alertdialog" aria-labelledby="reset-q">
+  <p class="dlg-q" id="reset-q">למחוק את הטיוטה ולהתחיל מחדש? אי אפשר לבטל את זה.</p>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-ghost" data-close autofocus>ביטול</button>
+    <button type="button" class="btn btn-danger" id="reset-yes">מחיקה והתחלה מחדש</button>
+  </div>
+</dialog>
+
+<!-- toast (slide deleted, undo) -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>
+  <span id="toast-t">השקף נמחק.</span>
+  <button type="button" class="btn btn-inv" id="toast-undo">ביטול</button>
+</div>
+
+<script src="assets/deck-maker/deck-maker.js" defer></script>
+</body>
+</html>
