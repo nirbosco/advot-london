@@ -331,6 +331,27 @@ footer :focus-visible{outline-color:var(--white)}
 .tl-legend .b{margin-top:0}
 .tl-legend i{flex:none}
 .tl-legend + .num-lead{margin-top:var(--s-5)}
+/* 7.7b long timeline (more than five stations): vertical at every width, larger text.
+   Mirrors the 720px rules below; tl-rate is the rating in squares (old four-step Ofsted scale). */
+.ig-timeline.tl-long{grid-auto-flow:row;max-width:760px}
+.ig-timeline.tl-long>li{grid-template-rows:auto;grid-template-columns:72px 28px minmax(0,1fr)}
+.tl-long .tl-ax{grid-row:1;grid-column:2}
+.tl-long .tl-ax::before{inset-inline:auto;top:0;bottom:0;inset-inline-start:13px;width:2px;height:auto}
+.tl-long .tl-ax::after{top:6px;inset-inline-start:7px}
+.tl-long .in-era .tl-ax{background-size:6px 100%;background-position:right 11px top 0}
+.tl-long .in-era.era-start .tl-ax{background-size:6px calc(100% - 13px);background-position:right 11px bottom}
+.tl-long .in-era.era-end .tl-ax{background-size:6px 13px;background-position:right 11px top}
+.tl-long .in-era.era-end .tl-ax::before{inset-inline-start:13px;top:14px}
+.ig-timeline.tl-long>li:nth-child(n) .tl-c{grid-row:1;grid-column:3;text-align:start;padding:0 0 24px 0;align-self:start}
+.ig-timeline.tl-long .tl-y-m{display:block;grid-row:1;grid-column:1;font-size:19px;padding-top:3px;margin:0}
+.ig-timeline.tl-long>li .tl-c .tl-y{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.tl-long .tl-c .k{font-size:18px}
+.tl-long .tl-c .b{font-size:17px}
+.tl-rate{display:inline-grid;grid-auto-flow:column;gap:3px;margin-inline-start:10px;vertical-align:-1px}
+.tl-rate i{display:block;width:11px;height:11px;border-radius:3px;border:1.5px solid var(--blue);background:var(--white)}
+.tl-rate.r4 i,.tl-rate.r3 i:nth-child(-n+3),.tl-rate.r2 i:nth-child(-n+2),.tl-rate.r1 i:first-child{background:var(--blue)}
+.tl-key{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink-dim);margin:-4px 0 var(--s-5)}
+.tl-key .tl-rate{margin:0;flex:none}
 
 /* ---- 7.8 MATRIX: two axes, four quadrants; one may be in focus */
 .ig-matrix{width:100%;border-collapse:separate;border-spacing:8px;margin:-8px;width:calc(100% + 16px);table-layout:fixed}

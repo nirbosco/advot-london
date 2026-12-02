@@ -331,6 +331,27 @@ footer :focus-visible{outline-color:var(--white)}
 .tl-legend .b{margin-top:0}
 .tl-legend i{flex:none}
 .tl-legend + .num-lead{margin-top:var(--s-5)}
+/* 7.7b long timeline (more than five stations): vertical at every width, larger text.
+   Mirrors the 720px rules below; tl-rate is the rating in squares (old four-step Ofsted scale). */
+.ig-timeline.tl-long{grid-auto-flow:row;max-width:760px}
+.ig-timeline.tl-long>li{grid-template-rows:auto;grid-template-columns:72px 28px minmax(0,1fr)}
+.tl-long .tl-ax{grid-row:1;grid-column:2}
+.tl-long .tl-ax::before{inset-inline:auto;top:0;bottom:0;inset-inline-start:13px;width:2px;height:auto}
+.tl-long .tl-ax::after{top:6px;inset-inline-start:7px}
+.tl-long .in-era .tl-ax{background-size:6px 100%;background-position:right 11px top 0}
+.tl-long .in-era.era-start .tl-ax{background-size:6px calc(100% - 13px);background-position:right 11px bottom}
+.tl-long .in-era.era-end .tl-ax{background-size:6px 13px;background-position:right 11px top}
+.tl-long .in-era.era-end .tl-ax::before{inset-inline-start:13px;top:14px}
+.ig-timeline.tl-long>li:nth-child(n) .tl-c{grid-row:1;grid-column:3;text-align:start;padding:0 0 24px 0;align-self:start}
+.ig-timeline.tl-long .tl-y-m{display:block;grid-row:1;grid-column:1;font-size:19px;padding-top:3px;margin:0}
+.ig-timeline.tl-long>li .tl-c .tl-y{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.tl-long .tl-c .k{font-size:18px}
+.tl-long .tl-c .b{font-size:17px}
+.tl-rate{display:inline-grid;grid-auto-flow:column;gap:3px;margin-inline-start:10px;vertical-align:-1px}
+.tl-rate i{display:block;width:11px;height:11px;border-radius:3px;border:1.5px solid var(--blue);background:var(--white)}
+.tl-rate.r4 i,.tl-rate.r3 i:nth-child(-n+3),.tl-rate.r2 i:nth-child(-n+2),.tl-rate.r1 i:first-child{background:var(--blue)}
+.tl-key{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink-dim);margin:-4px 0 var(--s-5)}
+.tl-key .tl-rate{margin:0;flex:none}
 
 /* ---- 7.8 MATRIX: two axes, four quadrants; one may be in focus */
 .ig-matrix{width:100%;border-collapse:separate;border-spacing:8px;margin:-8px;width:calc(100% + 16px);table-layout:fixed}
@@ -1271,27 +1292,27 @@ html{scrollbar-color:#C3CFEF var(--white);accent-color:var(--blue)}
 <p class="ses-place"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><bdi>Hertswood Academy</bdi>, בורהמווד</p>
 <section class="lead" aria-labelledby="lead-h"><h2 class="part-h" id="lead-h">בקצרה</h2><p>ביום רביעי בבוקר ביקרו משתתפי המשלחת ב-<bdi>Hertswood Academy</bdi>, בית ספר מקיף ולא סלקטיבי בבורהמווד שבהרטפורדשייר. בית הספר השתפר לאט ועם נסיגות: ב-2017 הוא ירד לדירוג הנמוך ביותר של <bdi>Ofsted</bdi>, ורק ב-2025, אחרי שני דירוגים של 'דורש שיפור', חזר ל'טוב' בכל התחומים. לפי מה שבית הספר כתב על הביקור, המשתתפים נפגשו עם צוות ההנהלה, סיירו בבית הספר בקבוצות קטנות, צפו בשיעורים ושוחחו עם תלמידים. הביקור לא הוקלט, ולכן הסיכום נשען על הדיווח של בית הספר, על האתר שלו ועל התדריך שהוכן למשלחת לפני הביקור.</p></section>
 <aside class="ses-deck" aria-labelledby="deck-h"><svg class="ico deck-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg><div class="deck-body"><h2 class="deck-h" id="deck-h">התדריך לבית הספר</h2><p class="deck-note">התדריך הוכן לקראת הביקור ממקורות פומביים: דוחות <bdi>Ofsted</bdi>, אתר בית הספר, נתונים ממשלתיים ועיתונות מקומית. הוא תורגם לעברית בעזרת בינה מלאכותית, ועשויות להיות בו שגיאות.</p><a class="deck-btn" href="../assets/decks/s09-briefing-hertswood.pdf" download><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>התדריך על <bdi>Hertswood Academy</bdi></span><span class="deck-meta"><bdi>PDF</bdi> · 3 עמודים · <bdi dir="ltr">121KB</bdi></span></a></div></aside>
-<!-- s15 · archetype: timeline (ol.ig-timeline, same anatomy as s14). Source: 20-draft/sessions/s15.json, infographic.
-     Seven stations, 2014 to 2025 (the spec's desktop maximum). The era runs from 2017 to 2025: "the way back to Good";
-     its label and sentence sit in the legend under the axis. One lead number closes the figure (num-lead).
-     Wording is the JSON's; nothing added. -->
+<!-- s15 · archetype: timeline, long variant (ol.ig-timeline.tl-long: vertical at every width, more than five stations).
+     Source: 20-draft/sessions/s15.json, infographic. Rating squares (tl-rate) mirror timeline[].rating on Ofsted's
+     four-step scale of the time; monitoring visits carry none. Wording is the JSON's; nothing added. -->
 <figure class="ig" aria-labelledby="ig">
-  <h2 class="ig-title" id="ig">מ'טוב' ל'לא מספק', ובחזרה</h2>
-  <ol class="ig-timeline" role="list">
-    <li><span class="tl-y tl-y-m" aria-hidden="true">2014</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2014</span><span class="k">דירוג 'טוב'</span><span class="b">המפקחים של <bdi>Ofsted</bdi> קובעים שבית הספר טוב בכל התחומים.</span></div></li>
-    <li class="in-era era-start"><span class="tl-y tl-y-m" aria-hidden="true">2017</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2017</span><span class="k">נפילה ל'לא מספק'</span><span class="b">בספטמבר בית הספר יורד לדירוג הנמוך ביותר, בעיקר בגלל ממצאים על ההתפתחות האישית, ההתנהגות והרווחה של התלמידים.</span></div></li>
+  <h2 class="ig-title" id="ig">נפילה ב-2017, וחזרה לדירוג 'טוב' ב-2025</h2>
+  <p class="tl-key"><span class="tl-rate r0" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>הריבועים מראים את הדירוג בסולם של <bdi>Ofsted</bdi> באותן שנים: ארבע מדרגות, מ'לא מספק' (ריבוע אחד) ועד 'מצוין' (ארבעה ריבועים).</span></p>
+  <ol class="ig-timeline tl-long" role="list">
+    <li><span class="tl-y tl-y-m" aria-hidden="true">2014</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2014</span><span class="k">דירוג 'טוב'<span class="tl-rate r3" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="b">המפקחים של <bdi>Ofsted</bdi> קובעים שבית הספר טוב בכל התחומים.</span></div></li>
+    <li class="in-era era-start"><span class="tl-y tl-y-m" aria-hidden="true">2017</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2017</span><span class="k">נפילה לדירוג 'לא מספק'<span class="tl-rate r1" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="b">בספטמבר בית הספר יורד לדירוג הנמוך ביותר, בעיקר בגלל ממצאים על ההתפתחות האישית, ההתנהגות והרווחה של התלמידים.</span></div></li>
     <li class="in-era"><span class="tl-y tl-y-m" aria-hidden="true">2018</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2018</span><span class="k">ביקור מעקב</span><span class="b">במאי המפקחים מוצאים שההנהלה פועלת נכון כדי להוציא את בית הספר מהקביעה של 'חולשות חמורות'.</span></div></li>
-    <li class="in-era"><span class="tl-y tl-y-m" aria-hidden="true">2019</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2019</span><span class="k">'דורש שיפור' ובניין חדש</span><span class="b">בספטמבר בית הספר עובר לקמפוס חדש, ובאותו חודש הוא מדורג 'דורש שיפור'.</span></div></li>
+    <li class="in-era"><span class="tl-y tl-y-m" aria-hidden="true">2019</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2019</span><span class="k">'דורש שיפור' ובניין חדש<span class="tl-rate r2" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="b">בספטמבר בית הספר עובר לקמפוס חדש, ובאותו חודש הוא מדורג 'דורש שיפור'.</span></div></li>
     <li class="in-era"><span class="tl-y tl-y-m" aria-hidden="true">2021</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2021</span><span class="k">השינוי עדיין לא מספיק</span><span class="b">ביולי ביקור מעקב קובע שהצעדים של ההנהלה והוועד המנהל עדיין לא מספיקים כדי להביא את בית הספר לדירוג 'טוב'.</span></div></li>
-    <li class="in-era"><span class="tl-y tl-y-m" aria-hidden="true">2022</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2022</span><span class="k">שוב 'דורש שיפור'</span><span class="b">ביוני בית הספר מדורג שוב 'דורש שיפור', אבל ההתפתחות האישית וה-<bdi>Sixth Form</bdi> מדורגים 'טוב'.</span></div></li>
-    <li class="in-era era-end"><span class="tl-y tl-y-m" aria-hidden="true">2025</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2025</span><span class="k">'טוב' בכל התחומים</span><span class="b">לפי בית הספר, ב-2024 השיג את התוצאות הטובות בתולדותיו. בפיקוח בפברואר ובמרץ הוא מדורג טוב בכל התחומים.</span></div></li>
+    <li class="in-era"><span class="tl-y tl-y-m" aria-hidden="true">2022</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2022</span><span class="k">שוב 'דורש שיפור'<span class="tl-rate r2" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="b">ביוני בית הספר מדורג שוב 'דורש שיפור', אבל ההתפתחות האישית וה-<bdi>Sixth Form</bdi> מדורגים 'טוב'.</span></div></li>
+    <li class="in-era era-end"><span class="tl-y tl-y-m" aria-hidden="true">2025</span><span class="tl-ax" aria-hidden="true"></span><div class="tl-c"><span class="tl-y">2025</span><span class="k">'טוב' בכל התחומים<span class="tl-rate r3" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><span class="b">לפי בית הספר, ב-2024 השיג את התוצאות הטובות בתולדותיו. בפיקוח בפברואר ובמרץ הוא מדורג טוב בכל התחומים.</span></div></li>
   </ol>
 
-  <p class="tl-legend"><i aria-hidden="true"></i><span><span class="k">הדרך חזרה ל'טוב'</span><span class="b">מהנפילה ב-2017 עברו יותר משבע שנים עד שהמפקחים קבעו שוב שבית הספר טוב, ובדרך היו שני דירוגים של 'דורש שיפור'.</span></span></p>
+  <p class="tl-legend"><i aria-hidden="true"></i><span><span class="k">הדרך חזרה לדירוג 'טוב'</span><span class="b">מהנפילה ב-2017 עברו יותר משבע שנים עד שהמפקחים קבעו שוב שבית הספר טוב, ובדרך היו שני דירוגים של 'דורש שיפור'.</span></span></p>
 
   <div class="num-lead">
     <span class="v"><bdi>75%</bdi></span>
-    <span><span class="k">ה-<bdi>Sixth Form</bdi> היום</span><span class="b">מהניגשים ל-<bdi>A-levels</bdi> ב-2025 קיבלו ציונים בין <bdi>A*</bdi> ל-<bdi>C</bdi>, לפי בית הספר. בבחינות של גיל 16 ההתקדמות עדיין מעט מתחת לממוצע הארצי, עם ציון <bdi>Progress 8</bdi> של מינוס 0.19 בשנת <bdi>2023/24</bdi>. שליש מהתלמידים (33.3%) זכאים לארוחות חינם בבית הספר.</span></span>
+    <span><span class="k">ה-<bdi>Sixth Form</bdi> היום, לפי בית הספר</span><span class="b">מהניגשים ל-<bdi>A-levels</bdi> ב-2025 קיבלו ציונים בין <bdi>A*</bdi> ל-<bdi>C</bdi>. לפי נתוני הממשלה, בבחינות של גיל 16 ההתקדמות מעט מתחת לממוצע הארצי: ציון <bdi>Progress 8</bdi> של מינוס 0.19 בשנת <bdi>2023/24</bdi>. שליש מהתלמידים (33.3%) זכאים לארוחות חינם בבית הספר.</span></span>
   </div>
 
   <figcaption>הדירוגים והתאריכים לפי דוחות <bdi class="lw">Ofsted</bdi>, כפי שסוכמו בתדריך שהוכן למשלחת לפני הביקור. התוצאות של 2024 ושל 2025 לפי בית הספר, ציון ה-<bdi>Progress 8</bdi> לפי נתוני הממשלה, ושיעור הזכאים לארוחות חינם לפי <bdi class="lw">Get information about schools</bdi> (נובמבר 2026).</figcaption>
