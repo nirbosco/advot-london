@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>עמדת מנחה · חוזרים ללונדון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#EEF1F4;--navy:#0B1F4D;--line:#2882f0;--line-dk:#1C64C2;--signal:#DC241F;--ink:#14213D;--muted:#4A5872;--rule:#C9D2DE;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 16px/1.5 Heebo,system-ui,sans-serif}
+::selection{background:#CFE2FB}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px;border-radius:6px}
+button,input{font:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;font-weight:800}
+header h1 span{color:#9FC3F7;font-weight:500;font-size:15px;margin-inline-start:8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.b{border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:99px;min-height:40px;padding:0 16px;font-weight:500;cursor:pointer}
+.b.solid{background:#fff;color:var(--navy);border-color:#fff}
+.b.small{min-height:34px;padding:0 12px;font-size:14px;color:var(--navy)}
+.b.warn{color:#B3261E}
+.board{display:flex;gap:0;margin:20px 0;background:var(--navy);border-radius:12px;padding:5px;color:#fff}
+.board>div{flex:1;border:1.5px solid rgba(255,255,255,.5);border-radius:8px;margin:0 3px;padding:10px 14px}
+.board b{display:block;font:700 30px/1.1 Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.board span{font-size:14px;color:#D5DEF0}
+.board .hot b{color:#FF8A84}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+th,td{text-align:start;padding:9px 12px;border-bottom:1px solid #E3E8EE;vertical-align:middle;font-size:15px}
+th{background:#F5F7FA;color:var(--muted);font-weight:500;font-size:14px}
+tr:last-child td{border-bottom:0}
+.num{font-family:Montserrat,sans-serif;font-variant-numeric:tabular-nums}
+.prog{display:inline-flex;gap:3px;vertical-align:middle}
+.prog i{width:9px;height:9px;border-radius:50%;background:#D3DAE3}
+.prog i.on{background:var(--line)}
+.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:500;background:#E6EEFB;color:var(--navy)}
+.tag.wait{background:#FDE7E6;color:#8E1512}
+.tag.done{background:#DDF3E4;color:#14532D}
+.tag.fail{background:#B3261E;color:#fff}
+.maplink{color:var(--line-dk);font-weight:500}
+.pairs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.pair{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:8px 12px;font-size:15px}
+.pair b{font-family:Montserrat,sans-serif;color:var(--signal);margin-inline-end:6px}
+h2{font-size:18px;color:var(--navy);margin:26px 0 10px}
+.muted{color:var(--muted)}
+.gate{max-width:420px;margin:80px auto;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:24px}
+.gate input{width:100%;min-height:48px;border:1px solid var(--rule);border-radius:10px;padding:0 12px;margin:10px 0}
+.err{color:#B3261E}
+@media(max-width:760px){.board{flex-wrap:wrap}.board>div{flex:1 1 40%;margin:3px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>עמדת מנחה<span id="sub">חוזרים ללונדון</span></h1>
+  <div class="tools" id="tools" hidden>
+    <button class="b" id="tgl"></button>
+    <button class="b solid" id="csv">ייצוא לניתוח, בלי שמות</button>
+  </div></div></header>
+<main class="wrap" id="app"></main>
+<script>
+const API = 'https://ndrhiikczkbosentclnh.supabase.co/functions/v1/refl';
+const QN = ['רגע ראשון','רגע שני','מה הנחתי לפני','מקרה שהפתיע','התפיסה והתפקיד','ידע וכלים','מה סיפרתי','מה למדתי על עצמי','הקבוצה בשבילי','המסע בשביל הקבוצה'];
+let key = (location.hash.match(/k=([a-f0-9]+)/) || [])[1] || sessionStorage.getItem('refl-k');
+let test = new URLSearchParams(location.search).has('test');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function call(action, data = {}) {
+  const r = await fetch(API, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({action, key, test, ...data})});
+  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), {status:r.status}); return j;
+}
+const ago = t => { if (!t) return ''; const s = Math.round((Date.now() - new Date(t)) / 1000); return s < 60 ? 'עכשיו' : `לפני ${Math.floor(s / 60)} דק׳`; };
+
+function gate(msg) {
+  $('#tools').hidden = true;
+  $('#app').innerHTML = `<div class="gate"><h2 style="margin-top:0">כניסה לעמדת המנחה</h2><label for="k">מפתח המנחה</label><input id="k" autocomplete="off"><button class="b small" id="kgo">כניסה</button><p class="err">${msg || ''}</p></div>`;
+  $('#kgo').onclick = () => { key = $('#k').value.trim(); load(); };
+}
+
+let timer, lastSig = '';
+async function load() {
+  clearTimeout(timer);
+  let d;
+  try { d = await call('admin_list'); } catch (e) { if (e.status === 403) return gate(key ? 'המפתח לא נכון.' : ''); timer = setTimeout(load, 5000); return; }
+  sessionStorage.setItem('refl-k', key);
+  const sig = JSON.stringify([test, d.people.map(p => ({...p, map: !!p.map, ago: Math.floor((Date.now() - new Date(p.wait_since || p.updated_at)) / 60000)}))]);
+  if (sig === lastSig) { timer = setTimeout(load, 5000); return; }
+  lastSig = sig;
+  $('#tools').hidden = false;
+  $('#tgl').textContent = test ? 'חזרה לנתונים האמיתיים' : 'נתוני בדיקה';
+  $('#sub').textContent = test ? 'נתוני בדיקה' : 'חוזרים ללונדון';
+  const P = d.people;
+  const finished = P.filter(p => p.finished_at), waiting = P.filter(p => p.wait_since && p.pair_group == null);
+  const groups = {}; P.forEach(p => { if (p.pair_group != null) (groups[p.pair_group] ||= []).push(p); });
+  const maps = P.filter(p => p.map_status === 'ready').length, failed = P.filter(p => p.map_status === 'failed').length;
+  const row = p => {
+    const dots = Array.from({length:d.total}, (_, i) => `<i class="${i < p.answered ? 'on' : ''}"></i>`).join('');
+    let st = p.finished_at ? (p.pair_group != null ? `<span class="tag done">בזוג ${p.pair_group}</span>` : p.wait_since ? `<span class="tag wait">מחכה לזוג, ${ago(p.wait_since)}</span>` : `<span class="tag">סיים, בוחר גלויה</span>`) : `<span class="tag">באמצע</span> <span class="muted">${ago(p.updated_at)}</span>`;
+    const mp = p.map ? `<a class="maplink" href="${esc(p.map)}" target="_blank" rel="noopener">מוכנה, לפתוח</a>`
+      : p.map_status === 'failed' ? `<span class="tag fail" title="${esc(p.error || '')}">נכשל</span>`
+      : p.map_status === 'none' ? '' : `<span class="muted">${p.map_status === 'queued' ? 'בתור' : 'מצויר'}</span>`;
+    const acts = [
+      p.wait_since && p.pair_group == null ? `<button class="b small" data-a="admin_trio" data-id="${p.id}">לצרף לזוג האחרון</button>` : '',
+      p.pair_group != null ? `<button class="b small" data-a="admin_unpair" data-id="${p.id}">להוציא מהזוג</button>` : '',
+      ['ready','failed'].includes(p.map_status) ? `<button class="b small" data-a="admin_regenerate" data-id="${p.id}" data-keep="1">ציור חדש</button>` : '',
+    ].join(' ');
+    return `<tr><td class="num">${p.num}</td><td><b>${esc(p.name)}</b></td><td class="hide-s">${p.mode === 'chat' ? 'שיחה' : 'כתיבה'}</td><td><span class="prog">${dots}</span> <span class="num muted">${p.answered}/${d.total}</span></td><td>${st}</td><td class="hide-s">${esc(p.card || '')}</td><td>${mp}</td><td>${acts}</td></tr>`;
+  };
+  $('#app').innerHTML = `<div class="board" role="list">
+      <div role="listitem"><b>${P.length}</b><span>נכנסו</span></div>
+      <div role="listitem"><b>${P.length - finished.length}</b><span>עדיין עונים</span></div>
+      <div role="listitem"><b>${finished.length}</b><span>סיימו</span></div>
+      <div role="listitem" class="${waiting.length ? 'hot' : ''}"><b>${waiting.length}</b><span>מחכים לזוג</span></div>
+      <div role="listitem"><b>${maps}${failed ? `<small style="font-size:15px;color:#FF8A84"> · ${failed} נכשלו</small>` : ''}</b><span>מפות מוכנות</span></div>
+    </div>
+    ${Object.keys(groups).length ? `<h2>זוגות</h2><div class="pairs">${Object.entries(groups).map(([g, ps]) => `<div class="pair"><b>${g}</b>${ps.map(x => esc(x.name)).join(' · ')}</div>`).join('')}</div>` : ''}
+    <h2>משתתפים</h2>
+    ${P.length ? `<table><thead><tr><th>#</th><th>שם</th><th class="hide-s">דרך</th><th>התקדמות</th><th>מצב</th><th class="hide-s">גלויה</th><th>מפה</th><th></th></tr></thead><tbody>${P.map(row).join('')}</tbody></table>` : `<p class="muted">עוד אף אחד לא נכנס. הקישור למשתתפים: london.hotam.tech/reflect</p>`}
+    ${test && P.length ? `<p style="margin-top:20px"><button class="b small warn" id="wipe">למחוק את כל נתוני הבדיקה</button></p>` : ''}
+    <p class="muted" style="margin:24px 0">מתעדכן לבד כל חמש שניות.</p>`;
+  $('#app').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { b.disabled = true; await call(b.dataset.a, {id:b.dataset.id, keep_text:!!b.dataset.keep}).catch(() => {}); lastSig = ''; load(); });
+  const w = $('#wipe'); if (w) w.onclick = async () => { if (confirm('למחוק את כל משתתפי הבדיקה והמפות שלהם?')) { await call('admin_delete_tests'); lastSig = ''; load(); } };
+  timer = setTimeout(load, 5000);
+}
+
+$('#tgl').onclick = () => { test = !test; lastSig = ''; history.replaceState(null, '', location.pathname + (test ? '?test=1' : '') + location.hash); load(); };
+$('#csv').onclick = async () => {
+  const d = await call('admin_export');
+  const ids = d.questions.map(q => q[0]);
+  const head = ['מספר משתתף', 'דרך', 'מלווה', 'התחיל', 'סיים', 'זוג', ...d.questions.map((q, i) => `${q[0]} ${QN[i]}`), ...ids.map(id => `${id} נכתב ב`)];
+  const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [head.map(cell).join(',')].concat(d.rows.map(r => [r.num, r.mode === 'chat' ? 'שיחה' : 'כתיבה', r.avatar || '', r.created_at, r.finished_at || '', r.pair_group ?? '', ...ids.map(id => (r.answers || {})[id] || ''), ...ids.map(id => ((r.answer_modes || {})[id] === 'chat' ? 'שיחה' : (r.answers || {})[id] ? 'כתיבה' : ''))].map(cell).join(',')));
+  const blob = new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `חוזרים-ללונדון-תשובות${test ? '-בדיקה' : ''}.csv`; a.click();
+};
+if (location.hash.includes('k=')) history.replaceState(null, '', location.pathname + location.search);
+key ? load() : gate();
+</script>
+</body>
+</html>

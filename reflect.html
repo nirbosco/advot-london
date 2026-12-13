@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B1F4D">
+<title>חוזרים ללונדון · אדוות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --wall:#EEF1F4; --tile:#E3E8EE; --navy:#0B1F4D; --navy-2:#132B63; --line:#2882f0; --line-dk:#1C64C2;
+  --signal:#DC241F; --ink:#14213D; --muted:#4A5872; --rule:#C9D2DE; --paper:#fff;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --bar:76px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 18px/1.6 Heebo,system-ui,sans-serif;min-height:100dvh}
+::selection{background:#CFE2FB;color:var(--navy)}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.num,.mono{font-family:Montserrat,Heebo,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+
+/* כותרת */
+.top{position:sticky;top:0;z-index:20;background:rgba(238,241,244,.94);backdrop-filter:saturate(1.4) blur(8px);-webkit-backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px}
+.brand{font-weight:800;font-size:17px;color:var(--navy);letter-spacing:-.01em}
+.brand b{color:#B81D19;font-weight:800}
+.test-badge{font-size:13px;background:#FDE7E6;color:#8E1512;border-radius:99px;padding:2px 10px;margin-inline-start:8px;font-weight:500}
+.switch{display:flex;background:#DCE3EB;border-radius:99px;padding:3px}
+.switch button{border:0;background:transparent;border-radius:99px;padding:6px 14px;font-size:15px;font-weight:500;color:var(--muted);min-height:38px;transition:background .25s var(--ease),color .25s}
+.switch button[aria-pressed="true"]{background:var(--paper);color:var(--navy);box-shadow:0 1px 3px rgba(11,31,77,.18)}
+
+/* הקו */
+.line{position:relative;padding:18px 4px 6px;margin-top:6px}
+.line .track{position:absolute;top:39px;right:22px;left:22px;height:6px;border-radius:3px;background:#C3D9F7}
+.line .fill{position:absolute;inset-block:0;right:0;width:calc(var(--p,0)*100%);background:var(--line);border-radius:3px;transition:width .7s var(--ease)}
+.line ol{list-style:none;margin:0;padding:0;display:flex;justify-content:space-between;position:relative}
+.line li{display:flex;flex-direction:column;align-items:center;gap:6px;width:44px}
+.disc{width:44px;height:44px;border-radius:50%;background:var(--paper);border:5px solid #C3D9F7;display:grid;place-items:center;font:700 16px/1 Montserrat,sans-serif;color:var(--muted);transition:border-color .4s,background .4s,color .4s}
+.line li.done .disc{border-color:var(--line);background:var(--line);color:#fff}
+.line li.cur .disc{border-color:var(--navy);color:var(--navy)}
+.dots{display:flex;gap:4px;height:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#B7C3D2}
+.dots i.on{background:var(--line)}
+.dots i.now{background:var(--signal)}
+.here{position:absolute;top:31px;right:calc(var(--h,0) * (100% - 52px) + 4px);width:22px;height:22px;margin-right:11px;border-radius:50%;background:var(--signal);border:4px solid #fff;box-shadow:0 2px 6px rgba(220,36,31,.35);transition:right .8s var(--ease);pointer-events:none}
+
+/* שלט */
+.sign{margin:14px 0 0;background:var(--navy);border-radius:12px;padding:5px;box-shadow:0 6px 18px -8px rgba(11,31,77,.55);overflow:hidden}
+.sign-in{border:1.5px solid rgba(255,255,255,.55);border-radius:8px;padding:14px 16px 15px;display:flex;gap:14px;align-items:flex-start;color:#fff}
+.sign .snum{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font:700 18px/1 Montserrat,sans-serif;margin-top:2px}
+.sign .snum svg{width:20px;height:20px}
+.sign h1{margin:0;font-size:25px;line-height:1.25;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.sign p{margin:4px 0 0;font-size:16px;line-height:1.5;color:#D5DEF0}
+.sign.slide .sign-in{animation:signin .55s var(--ease)}
+@keyframes signin{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+
+/* שאלה בכתיבה */
+main{padding-bottom:calc(var(--bar) + 24px + env(safe-area-inset-bottom))}
+.q{font-size:23px;line-height:1.4;font-weight:700;margin:26px 0 14px;color:var(--ink);text-wrap:pretty}
+.q.enter{animation:qin .45s var(--ease)}
+@keyframes qin{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+textarea{width:100%;min-height:max(190px,34dvh);resize:vertical;border:1px solid var(--rule);border-radius:14px;background:var(--paper);padding:14px 16px;font:400 18px/1.65 Heebo,sans-serif;color:var(--ink);caret-color:var(--signal);box-shadow:inset 0 1px 2px rgba(11,31,77,.05);transition:border-color .2s,box-shadow .2s}
+textarea:focus{outline:none;border-color:var(--line);box-shadow:0 0 0 3px rgba(40,130,240,.2)}
+textarea::placeholder{color:#6B788C}
+.hint{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:16px;margin:10px 2px 0}
+.hint svg{flex:none;width:18px;height:18px;margin-top:4px;stroke:var(--line)}
+.saved{font-size:14px;color:var(--muted);min-height:22px;margin:6px 2px 0}
+.saved.err{color:#B3261E}
+
+/* סרגל תחתון */
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:20;background:rgba(255,255,255,.96);border-top:1px solid var(--rule);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.btn{border:0;border-radius:99px;min-height:52px;padding:0 24px;font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,background .2s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn svg{width:20px;height:20px}
+a.btn{text-decoration:none;white-space:nowrap}
+.btn-go{background:var(--navy);color:#fff;flex:1;max-width:340px;margin-inline-start:auto}
+.btn-go:hover{background:var(--navy-2)}
+.btn-go[disabled]{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--navy);padding:0 12px;font-weight:500}
+.btn-ghost[disabled]{opacity:.35}
+.btn-line{background:var(--paper);color:var(--navy);border:1.5px solid var(--navy)}
+
+/* פתיחה */
+.hero{padding:26px 0 8px}
+.hero .sign h1{font-size:32px}
+.lede p{margin:0 0 12px;font-size:18px}
+.lede .priv{font-weight:500;color:var(--navy);background:#E1E9F5;border-radius:10px;padding:12px 14px;font-size:16px}
+.field{margin:22px 0 0}
+.field label{display:block;font-weight:700;margin-bottom:6px}
+.field small{display:block;color:var(--muted);font-size:15px;margin-top:6px}
+input[type=text]{width:100%;min-height:54px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:0 16px;font:500 19px Heebo,sans-serif;color:var(--ink);caret-color:var(--signal)}
+input[type=text]:focus{outline:none;border-color:var(--line);box-shadow:0 0 0 3px rgba(40,130,240,.2)}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.way{border:1.5px solid var(--rule);background:var(--paper);border-radius:14px;padding:14px;text-align:start;min-height:112px;display:flex;flex-direction:column;gap:4px;transition:border-color .2s,box-shadow .2s}
+.way svg{width:26px;height:26px;stroke:var(--line);margin-bottom:4px}
+.way b{font-size:18px;color:var(--navy)}
+.way span{font-size:15px;color:var(--muted);line-height:1.4}
+.way[aria-pressed="true"]{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}
+.forms{display:flex;gap:8px}
+.forms button{flex:1;min-height:48px;border:1.5px solid var(--rule);background:var(--paper);border-radius:12px;font-weight:500}
+.forms button[aria-pressed="true"]{border-color:var(--navy);color:var(--navy);font-weight:700;box-shadow:0 0 0 1px var(--navy) inset}
+.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+@media(min-width:560px){.faces{grid-template-columns:repeat(6,1fr)}}
+.face{border:0;background:transparent;padding:4px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:1.25;color:var(--muted);text-align:center;min-height:48px}
+.face img{width:68px;height:68px;border-radius:50%;object-fit:cover;background:#D7DEE8;border:3px solid transparent;transition:border-color .2s,transform .2s}
+.face[aria-pressed="true"] img{border-color:var(--signal);transform:scale(1.04)}
+.face[aria-pressed="true"]{color:var(--navy);font-weight:700}
+.err-msg{color:#B3261E;font-size:15px;margin-top:8px;min-height:1em}
+
+/* שיחה */
+.thread{display:flex;flex-direction:column;gap:10px;padding:20px 0 8px}
+.msg{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg .av{flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover;background:#D7DEE8}
+.bubble{background:var(--paper);border:1px solid var(--rule);border-radius:18px;border-end-start-radius:6px;padding:10px 14px;font-size:17px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.msg.me .bubble{background:var(--navy);color:#fff;border-color:var(--navy);border-radius:18px;border-end-end-radius:6px}
+.msg.q-msg .bubble{font-weight:700;font-size:18px;background:#E6EEFB;border-color:#BCD0EF;color:var(--navy)}
+.msg.q-msg .bubble small{display:block;font-weight:500;font-size:14px;color:var(--muted);margin-bottom:2px}
+.msg.enter{animation:min .4s var(--ease)}
+@keyframes min{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg .edit{display:block;margin-top:6px;font-size:14px;color:#C9D6F0;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding-inline-start:44px}
+.chip{border:1.5px solid var(--navy);background:var(--paper);color:var(--navy);border-radius:99px;min-height:44px;padding:0 16px;font-weight:500;font-size:16px}
+.chip.solid{background:var(--navy);color:#fff}
+.composer{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{min-height:52px;max-height:40dvh;resize:none;border-radius:24px;padding:12px 18px;font-size:17px}
+.send{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--navy);color:#fff;display:grid;place-items:center}
+.send svg{width:22px;height:22px}
+.send[disabled]{opacity:.4}
+
+/* סיכום */
+.review h2{font-size:19px;color:var(--navy);margin:26px 0 8px}
+.ans{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.ans .aq{font-weight:700;font-size:16px;margin-bottom:4px}
+.ans .at{white-space:pre-wrap;font-size:16px;color:var(--ink)}
+.ans .at.empty{color:var(--muted)}
+.ans button{margin-top:6px;border:0;background:none;padding:6px 0;color:var(--line-dk);font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.note{background:#E1E9F5;border-radius:10px;padding:12px 14px;font-size:16px;color:var(--navy);margin:18px 0 0}
+
+/* סוף הדרך */
+.step{background:var(--paper);border:1px solid var(--rule);border-radius:16px;padding:18px;margin-top:16px}
+.step h2{margin:0 0 6px;font-size:21px;color:var(--navy);line-height:1.3}
+.step p{margin:0 0 10px;font-size:17px}
+.step .btn{width:100%;margin-top:12px}
+.partner{display:flex;gap:14px;align-items:center;margin:12px 0}
+.partner img{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#D7DEE8;border:3px solid var(--signal)}
+.partner .ini{flex:none;width:64px;height:64px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:28px;font-weight:800;border:3px solid var(--signal)}
+.partner .pn{font-size:24px;font-weight:800;color:var(--navy);line-height:1.2}
+.partner .pc{font-size:16px;color:var(--muted)}
+.ride{position:relative;height:18px;margin:18px 6px 8px}
+.ride::before{content:"";position:absolute;inset-inline:0;top:6px;height:6px;border-radius:3px;background:#C3D9F7}
+.ride span{position:absolute;top:0;width:18px;height:18px;border-radius:50%;background:var(--signal);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);animation:ride 2.6s var(--ease) infinite alternate}
+@keyframes ride{from{right:0}to{right:calc(100% - 18px)}}
+.map-frame{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--rule);background:#DDE3EA;margin-top:8px}
+.map-frame img{display:block;width:100%;height:auto}
+.map-wait{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:16px}
+.spin{flex:none;width:26px;height:26px;border-radius:50%;border:4px solid #C3D9F7;border-top-color:var(--line);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.row{display:flex;gap:10px;margin-top:10px}
+.row .btn{flex:1;margin:0;font-size:16px;min-height:48px;padding:0 14px}
+.linkish{border:0;background:none;padding:0;color:var(--line-dk);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:32px}
+.link-box{display:flex;gap:8px;margin-top:8px}
+.link-box .btn{width:auto;flex:none;margin:0;min-height:48px;padding:0 18px;font-size:16px}
+.link-box input{flex:1;min-width:0;min-height:48px;font-size:14px;font-family:Montserrat,sans-serif;direction:ltr;text-align:left;border-radius:10px;border:1px solid var(--rule);padding:0 10px;background:#F6F8FA;color:var(--muted)}
+details.mine{margin-top:16px}
+.step .ans{background:none;border:0;border-radius:0;border-bottom:1px solid var(--rule);padding:12px 0;margin:0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+details.mine summary{cursor:pointer;font-weight:700;color:var(--navy);min-height:44px;display:flex;align-items:center}
+.foot{color:var(--muted);font-size:14px;text-align:center;padding:30px 0 10px}
+
+dialog{border:0;border-radius:18px;padding:0;max-width:560px;width:calc(100% - 24px);box-shadow:0 20px 50px -12px rgba(11,31,77,.45)}
+dialog::backdrop{background:rgba(11,31,77,.45)}
+dialog .dlg{padding:20px}
+dialog h2{margin:0 0 10px;font-size:21px;color:var(--navy)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(min-width:720px){
+  .q{font-size:26px}
+  .sign h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="brand">חוזרים ל<b>לונדון</b><span class="test-badge" id="testBadge" hidden>מצב בדיקה</span></span>
+  <div class="switch" id="switch" role="group" aria-label="איך לענות" hidden>
+    <button type="button" data-mode="write" aria-pressed="true">כתיבה</button>
+    <button type="button" data-mode="chat" aria-pressed="false">שיחה</button>
+  </div>
+</div></header>
+<main id="app" class="wrap"></main>
+<div id="sr" class="sr-only" aria-live="polite"></div>
+<div class="bar" id="bar" hidden><div class="wrap" id="barIn"></div></div>
+<dialog id="dlg"><div class="dlg" id="dlgIn"></div></dialog>
+
+<script>
+const API = 'https://ndrhiikczkbosentclnh.supabase.co/functions/v1/refl';
+const TEST = new URLSearchParams(location.search).has('test');
+const LS = TEST ? 'refl-test' : 'refl';
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const ST = [
+  {title:'מה נשאר איתי', lead:'נתחיל ממה שעולה ראשון.', qs:[
+    {id:'q1a', text:'רגע ראשון שנשאר איתי: דמות, מקום, שיחה, משפט, כל דבר. מה קרה שם, ומה זה עשה לי?', hint:'יש פרט מוחשי שאפשר להוסיף? שם, מקום, משפט ששמעת.'},
+    {id:'q1b', text:'ורגע שני שנשאר איתי. מה קרה שם, ומה זה עשה לי?', hint:'אפשר להוסיף מי היה שם ומה נאמר.'}]},
+  {title:'חשבתי... ופגשתי', lead:'לפני שנוסעים למקום חדש, יש תמונה בראש. נחזור אליה.', qs:[
+    {id:'q2a', text:'לפני שיצאתי, מה הנחתי או חשבתי על מערכת החינוך באנגליה? ומה חשבתי שאפשר ללמוד ממנה בשביל ישראל?', hint:'אפשר להוסיף גם משהו שקראת או שמעת לפני הנסיעה.'},
+    {id:'q2b', text:'מקרה אחד מהמסע שהפתיע אותי ביחס להנחות שהגעתי איתן: איפה זה היה, מי היה שם, מה ראיתי או שמעתי?', hint:'איפה בדיוק זה היה? מי דיבר, ומה נאמר?'},
+    {id:'q2c', text:'התפיסה החינוכית שלי, או איך שאני רואה את התפקיד שלי: האם משהו השתנה, התחדד, התערער, או נשאר כמו שהיה?', hint:'אם משהו זז, מה גרם לזה?'},
+    {id:'q2d', text:'איזה ידע, רעיונות או כלים חדשים לקחתי מהמסע? איפה הם פוגשים אותי בעבודה?', hint:'איפה בעבודה שלך זה יכול להופיע כבר בחודשים הקרובים?'}]},
+  {title:'מה סיפרתי כשחזרתי', lead:'מישהו בעבודה שואל: "נו, מה היה שם?"', qs:[
+    {id:'q3a', text:'מה סיפרתי לחברים, לעמיתים או למשפחה על המסע?', hint:'מה היה הדבר הראשון שסיפרת?'},
+    {id:'q3b', text:'מה למדתי על עצמי בתוך המסע? היה משהו שעורר בי התנגדות או אי הסכמה? איך התמודדתי?', hint:'היה רגע מסוים שבו הרגשת את זה?'}]},
+  {title:'הקבוצה ואני', lead:'חמישה ימים ביחד, בסביבה אחרת. נחזור לקבוצה.', qs:[
+    {id:'q4a', text:'איזה תפקיד היה לקבוצה בשבילי במסע? מה קיבלתי ממנה, ומה נתתי לה?', hint:'אפשר להזכיר שיחה או אדם מסוים מהקבוצה.'},
+    {id:'q4b', text:'מה הייתה בעיניי המשמעות של המסע בשביל הקבוצה? אילו תהליכים קבוצתיים הוא אפשר?', hint:'היה רגע שבו הרגשת שאתם קבוצה?'}]},
+];
+const QL = []; ST.forEach((s,si)=>s.qs.forEach((q,k)=>QL.push({...q, si, k})));
+
+const AV = [
+  ['queen','המלכה אליזבת'],['churchill','וינסטון צ׳רצ׳יל'],['austen','ג׳יין אוסטן'],['adele','אדל'],['bond','שון קונרי'],['bowie','דייוויד בואי'],
+  ['chaplin','צ׳רלי צ׳פלין'],['dench','ג׳ודי דנץ׳'],['mercury','פרדי מרקורי'],['potter','הארי פוטר'],['hitchcock','אלפרד היצ׳קוק'],['smith','מגי סמית׳'],
+  ['elton','אלטון ג׳ון'],['winehouse','איימי ווינהאוס'],['charles','המלך צ׳ארלס'],['bean','רואן אטקינסון'],['cleese','ג׳ון קליז'],['thatcher','מרגרט תאצ׳ר'],
+];
+const avName = id => (AV.find(a=>a[0]===id)||[,''])[1];
+const avImg = id => `assets/quiz/${id}.webp`;
+
+const ICON = {
+  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12L4 4l3 8-3 8 16-8z" transform="scale(-1,1) translate(-24,0)"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
+  write:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/></svg>',
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app = $('#app'), bar = $('#bar'), barIn = $('#barIn');
+
+let S = { token:null, v:null, qi:0, mode:'write', follow:{}, adds:{}, lastStation:-1 };
+const store = () => localStorage.setItem(LS, JSON.stringify({token:S.token, qi:S.qi, mode:S.mode, follow:S.follow, adds:S.adds}));
+const restore = () => { try { return JSON.parse(localStorage.getItem(LS)||'{}'); } catch { return {}; } };
+
+async function call(action, data = {}) {
+  const r = await fetch(API, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({action, token:S.token, ...data})});
+  const j = await r.json().catch(() => ({error:'net'}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'error'), {status:r.status});
+  return j;
+}
+
+// ---------- שמירה עם תור לא מקוון ----------
+const pendKey = LS + '-pending';
+const pending = () => { try { return JSON.parse(localStorage.getItem(pendKey)||'{}'); } catch { return {}; } };
+let saveTimer = null;
+function setAnswer(qid, text, mode) {
+  S.v.answers[qid] = text;
+  const p = pending(); p[qid] = {text, mode}; localStorage.setItem(pendKey, JSON.stringify(p));
+}
+async function flush() {
+  const p = pending(); const ids = Object.keys(p);
+  if (!ids.length) return true;
+  setSaved('שומר...');
+  try {
+    for (const id of ids) {
+      await call('save', {qid:id, text:p[id].text, mode:p[id].mode});
+      const now = pending(); if (now[id] && now[id].text === p[id].text) { delete now[id]; localStorage.setItem(pendKey, JSON.stringify(now)); }
+    }
+    setSaved('נשמר'); return true;
+  } catch (e) {
+    if (e.status === 409) { localStorage.removeItem(pendKey); return true; }
+    setSaved('לא נשמר עדיין. ננסה שוב כשהחיבור יחזור.', true); return false;
+  }
+}
+function setSaved(t, err) { const el = $('#saved'); if (el) { el.textContent = t; el.classList.toggle('err', !!err); } }
+addEventListener('online', flush);
+setInterval(() => { if (Object.keys(pending()).length) flush(); }, 15000);
+
+const G = (f, m) => (S.v && S.v.form === 'm') ? m : f;
+const first = () => (S.v?.name || '').trim().split(/\s+/)[0];
+
+// ---------- קו ושלט ----------
+function lineHTML(si, qk, allDone) {
+  const lis = ST.map((s, i) => {
+    const cls = allDone || i < si ? 'done' : i === si ? 'cur' : '';
+    const dots = s.qs.map((q, k) => {
+      const a = ((S.v && S.v.answers[q.id]) || '').trim();
+      const c = (!allDone && i === si && k === qk) ? 'now' : a ? 'on' : '';
+      return `<i class="${c}"></i>`;
+    }).join('');
+    return `<li class="${cls}"><span class="disc">${allDone || i < si ? ICON.check : i + 1}</span><span class="dots" aria-hidden="true">${dots}</span></li>`;
+  }).join('');
+  const h = allDone ? 1 : si / 3;
+  const label = allDone ? 'כל ארבע התחנות מאחוריך' : `תחנה ${si + 1} מתוך 4`;
+  return `<div class="line" style="--p:${Math.min(1, h)};--h:${Math.min(1, h)}" role="img" aria-label="${label}">
+    <div class="track"><div class="fill"></div></div><ol>${lis}</ol>${allDone ? '' : '<span class="here"></span>'}</div>`;
+}
+function signHTML(numHTML, title, lead, slide) {
+  return `<div class="sign${slide && !RM ? ' slide' : ''}"><div class="sign-in"><span class="snum">${numHTML}</span><div><h1>${esc(title)}</h1>${lead ? `<p>${esc(lead)}</p>` : ''}</div></div></div>`;
+}
+function animateLine() {
+  // הסמן נוסע מהמיקום הקודם לחדש
+  const ln = app.querySelector('.line'); if (!ln || RM) return;
+  const target = ln.style.getPropertyValue('--h');
+  if (S.prevH != null && S.prevH !== target) {
+    ln.style.setProperty('--h', S.prevH); ln.style.setProperty('--p', S.prevH);
+    requestAnimationFrame(() => requestAnimationFrame(() => { ln.style.setProperty('--h', target); ln.style.setProperty('--p', target); }));
+  }
+  S.prevH = target;
+}
+
+// ---------- פתיחה ----------
+function renderStart() {
+  $('#switch').hidden = true; bar.hidden = false;
+  let way = 'write', form = null, avatar = null;
+  app.innerHTML = `<div class="hero">
+    ${lineHTML(0, 0, false).replace('class="cur"','class=""')}
+    ${signHTML(ICON.check.replace('stroke-width="3"','stroke-width="0"').replace('<path d="M5 12.5l4.5 4.5L19 7"/>','<circle cx="12" cy="12" r="5" fill="#DC241F"/>'), 'חוזרים ללונדון', 'כלי רפלקטיבי · מחזור ז׳ של אדוות')}
+    <div class="lede" style="margin-top:18px">
+      <p>עברו שלושה שבועות מלונדון. לפני שנדבר על זה, בואו נחזור לשם.</p>
+      <p>הכתיבה כאן אישית. ככל שתפרטו יותר, השיחה שאחרי תהיה עשירה יותר. נסו להביא מקרים, מקומות, שמות ומשפטים ששמעתם, ולא רק רושם כללי. אין תשובות נכונות או לא נכונות.</p>
+      <p>בסוף תקבלו מפה מאוירת של המסע שלכם, וקישור אישי לכל מה שכתבתם.</p>
+      <p class="priv">הכתיבה תשמש גם אותנו כדי ללמוד על המסע. אנחנו מנתחים אותה כנתונים, בלי שמות. את השם נבקש רק כדי לצייר את המפה שלכם ולמצוא לכם שותף לשיחה בסוף.</p>
+    </div>
+    <div class="field"><label for="nm">שם מלא</label><input type="text" id="nm" autocomplete="name" maxlength="80" placeholder="למשל: נועה כהן"></div>
+    <div class="field"><label id="wayL">איך נוח לך לענות?</label>
+      <div class="ways" role="group" aria-labelledby="wayL">
+        <button type="button" class="way" data-way="write" aria-pressed="true">${ICON.write}<b>לכתוב</b><span>שאלה אחרי שאלה, בקצב שלך</span></button>
+        <button type="button" class="way" data-way="chat" aria-pressed="false">${ICON.chat}<b>לשוחח עם מלווה</b><span>אותן שאלות, בשיחה עם דמות לונדונית</span></button>
+      </div>
+      <small>אפשר לעבור בין השניים גם באמצע.</small>
+    </div>
+    <div id="chatSetup" hidden>
+      <div class="field"><label id="formL">איך לפנות אליך?</label>
+        <div class="forms" role="group" aria-labelledby="formL"><button type="button" data-form="f" aria-pressed="false">בלשון נקבה</button><button type="button" data-form="m" aria-pressed="false">בלשון זכר</button></div></div>
+      <div class="field"><label id="avL">מי ילווה אותך?</label>
+        <div class="faces" role="group" aria-labelledby="avL">${AV.map(([id, n]) => `<button type="button" class="face" data-av="${id}" aria-pressed="false"><img src="${avImg(id)}" alt="" loading="lazy">${esc(n)}</button>`).join('')}</div></div>
+    </div>
+    <p class="err-msg" id="err"></p>
+  </div>`;
+  barIn.innerHTML = `<button class="btn btn-go" id="go">יוצאים לדרך ${ICON.arrow}</button>`;
+  const press = (sel, attr, val) => app.querySelectorAll(sel).forEach(b => b.setAttribute('aria-pressed', b.dataset[attr] === val));
+  app.querySelectorAll('.way').forEach(b => b.onclick = () => { way = b.dataset.way; press('.way', 'way', way); $('#chatSetup').hidden = way !== 'chat'; });
+  app.querySelectorAll('[data-form]').forEach(b => b.onclick = () => { form = b.dataset.form; press('[data-form]', 'form', form); });
+  app.querySelectorAll('.face').forEach(b => b.onclick = () => { avatar = b.dataset.av; press('.face', 'av', avatar); });
+  $('#go').onclick = async () => {
+    const name = $('#nm').value.trim().replace(/\s+/g, ' ');
+    const err = $('#err');
+    if (name.split(' ').length < 2) { err.textContent = 'צריך שם פרטי ושם משפחה, כדי שנוכל למצוא אותך בסוף.'; $('#nm').focus(); return; }
+    if (way === 'chat' && !form) { err.textContent = 'נשאר לבחור איך לפנות אליך.'; return; }
+    if (way === 'chat' && !avatar) { err.textContent = 'נשאר לבחור מלווה.'; return; }
+    err.textContent = ''; $('#go').disabled = true;
+    try {
+      const j = await call('join', {name, mode:way, form, avatar, test:TEST});
+      S.token = j.token; S.v = j; S.mode = way; S.qi = 0; S.follow = {}; S.adds = {}; store();
+      history.replaceState(null, '', location.pathname + location.search + '#t=' + j.token);
+      scrollTo({top:0}); renderQ(true);
+    } catch { err.textContent = 'אין חיבור כרגע. בודקים את הרשת ומנסים שוב.'; $('#go').disabled = false; }
+  };
+}
+
+// ---------- מצב ----------
+function setMode(m) {
+  if (m === 'chat' && (!S.v.form || !S.v.avatar)) { pickCompanion(); return; }
+  S.mode = m; store(); call('prefs', {mode:m}).catch(() => {});
+  renderQ(false);
+}
+$('#switch').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.mode !== S.mode) { flush(); setMode(b.dataset.mode); } });
+
+function pickCompanion() {
+  let form = S.v.form, avatar = S.v.avatar;
+  $('#dlgIn').innerHTML = `<h2>לפני שמתחילים לשוחח</h2>
+    <div class="field" style="margin-top:6px"><label id="f2">איך לפנות אליך?</label><div class="forms" role="group" aria-labelledby="f2"><button type="button" data-form="f" aria-pressed="${form==='f'}">בלשון נקבה</button><button type="button" data-form="m" aria-pressed="${form==='m'}">בלשון זכר</button></div></div>
+    <div class="field"><label id="a2">מי ילווה אותך?</label><div class="faces" role="group" aria-labelledby="a2">${AV.map(([id, n]) => `<button type="button" class="face" data-av="${id}" aria-pressed="${avatar===id}"><img src="${avImg(id)}" alt="">${esc(n)}</button>`).join('')}</div></div>
+    <div class="row" style="margin-top:18px"><button class="btn btn-line" id="dCancel">ביטול</button><button class="btn btn-go" id="dOk" ${form && avatar ? '' : 'disabled'}>לשיחה</button></div>`;
+  const dlg = $('#dlg'); dlg.showModal();
+  const upd = () => { dlg.querySelectorAll('[data-form]').forEach(b => b.setAttribute('aria-pressed', b.dataset.form === form)); dlg.querySelectorAll('.face').forEach(b => b.setAttribute('aria-pressed', b.dataset.av === avatar)); $('#dOk').disabled = !(form && avatar); };
+  dlg.querySelectorAll('[data-form]').forEach(b => b.onclick = () => { form = b.dataset.form; upd(); });
+  dlg.querySelectorAll('.face').forEach(b => b.onclick = () => { avatar = b.dataset.av; upd(); });
+  $('#dCancel').onclick = () => dlg.close();
+  $('#dOk').onclick = () => { S.v.form = form; S.v.avatar = avatar; call('prefs', {form, avatar}).catch(() => {}); dlg.close(); setMode('chat'); };
+}
+
+// ---------- שאלון ----------
+function renderQ(fresh) {
+  if (S.qi >= QL.length) return renderReview();
+  const q = QL[S.qi], st = ST[q.si];
+  const slide = q.si !== S.lastStation; S.lastStation = q.si;
+  $('#switch').hidden = false;
+  $('#switch').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === S.mode));
+  const head = lineHTML(q.si, q.k, false) + signHTML(q.si + 1, st.title, S.mode === 'chat' ? '' : st.lead, slide);
+  if (S.mode === 'chat') return renderChat(head, slide);
+
+  bar.hidden = false;
+  const a = S.v.answers[q.id] || '';
+  app.innerHTML = `${head}<h2 class="q${RM ? '' : ' enter'}" id="qt">${esc(q.text)}</h2>
+    <textarea id="ta" aria-labelledby="qt" placeholder="כאן כותבים...">${esc(a)}</textarea>
+    <p class="hint">${ICON.pencil}<span>${esc(q.hint)}</span></p><p class="saved" id="saved" aria-live="polite"></p>`;
+  animateLine();
+  const ta = $('#ta');
+  ta.oninput = () => { setAnswer(q.id, ta.value, 'write'); setSaved(''); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 900); };
+  barIn.innerHTML = `<button class="btn btn-ghost" id="back" ${S.qi === 0 ? 'disabled' : ''}>הקודמת</button>
+    <button class="btn btn-go" id="next">${S.qi === QL.length - 1 ? 'לסיכום' : 'לשאלה הבאה'} ${ICON.arrow}</button>`;
+  $('#back').onclick = () => { flush(); S.qi--; store(); renderQ(); scrollTo({top:0}); };
+  $('#next').onclick = () => { flush(); S.qi++; store(); renderQ(); scrollTo({top:0}); };
+  if (!fresh && matchMedia('(min-width:720px)').matches) ta.focus();
+}
+
+// ---------- שיחה ----------
+function renderChat(head, slide) {
+  const q = QL[S.qi], si = q.si, st = ST[si];
+  const av = S.v.avatar;
+  const them = (html, cls = '') => `<div class="msg ${cls}"><img class="av" src="${avImg(av)}" alt="${esc(avName(av))}"><div class="bubble">${html}</div></div>`;
+  const me = (txt, qi) => `<div class="msg me"><div class="bubble">${esc(txt)}<button class="edit" data-edit="${qi}">לערוך בכתיבה</button></div></div>`;
+  let h = '';
+  if (si === 0) h += them(esc(`${first()}, נעבור יחד על ארבע תחנות מהמסע. אני אשאל, ${G('ואת','ואתה')} עונה במילים שלך. מה ש${G('תכתבי','תכתוב')} נשמר בדיוק כך.`));
+  h += them(esc(`תחנה ${si + 1}: ${st.title}. ${st.lead}`));
+  let chips = '';
+  for (const x of QL.filter(x => x.si === si && QL.indexOf(x) <= S.qi)) {
+    const xi = QL.indexOf(x), ans = (S.v.answers[x.id] || '').trim();
+    h += them('<small>השאלה:</small>' + esc(x.text), 'q-msg' + (xi === S.qi && !ans ? ' enter' : ''));
+    if (ans) h += me(ans, xi);
+    if (xi === S.qi) {
+      if (!ans) chips = `<button class="chip" data-act="skip">לדלג על השאלה</button>`;
+      else if (S.follow[x.id] === 'add') h += them(esc(`${G('כתבי','כתוב')}, וזה יתווסף לתשובה.`), 'enter');
+      else {
+        const n = S.adds[x.id] || 0;
+        h += them(esc(n ? 'נוסף. ממשיכים?' : x.hint), 'enter');
+        chips = `<button class="chip" data-act="add">להוסיף עוד</button><button class="chip solid" data-act="next">${S.qi === QL.length - 1 ? 'לסיכום' : 'לשאלה הבאה'}</button>`;
+      }
+    }
+  }
+  app.innerHTML = `${head}<div class="thread" id="thread">${h}${chips ? `<div class="chips">${chips}</div>` : ''}</div><p class="saved" id="saved" aria-live="polite"></p>`;
+  animateLine();
+  const ans = (S.v.answers[q.id] || '').trim();
+  const composing = !ans || S.follow[q.id] === 'add';
+  bar.hidden = !composing;
+  barIn.innerHTML = composing
+    ? `<div class="composer" style="flex:1"><textarea id="cm" rows="1" aria-label="התשובה שלך" placeholder="${G('כתבי','כתוב')} כאן..."></textarea><button class="send" id="sendB" aria-label="שליחה" disabled>${ICON.send}</button></div>`
+    : '';
+  if (composing) {
+    const cm = $('#cm'), sb = $('#sendB');
+    cm.oninput = () => { cm.style.height = 'auto'; cm.style.height = Math.min(cm.scrollHeight, innerHeight * .4) + 'px'; sb.disabled = !cm.value.trim(); };
+    cm.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sb.click(); };
+    sb.onclick = () => {
+      const t = cm.value.trim(); if (!t) return;
+      const prev = (S.v.answers[q.id] || '').trim();
+      setAnswer(q.id, prev ? prev + '\n' + t : t, 'chat');
+      if (prev) S.adds[q.id] = (S.adds[q.id] || 0) + 1;
+      delete S.follow[q.id]; store(); flush(); renderQ();
+    };
+  }
+  app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
+    const act = b.dataset.act;
+    if (act === 'add') { S.follow[q.id] = 'add'; store(); renderQ(); setTimeout(() => $('#cm')?.focus(), 50); }
+    if (act === 'next' || act === 'skip') { S.qi++; store(); renderQ(); }
+  });
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { S.qi = +b.dataset.edit; S.mode = 'write'; store(); renderQ(); });
+  requestAnimationFrame(() => scrollTo({top: document.documentElement.scrollHeight, behavior: RM ? 'auto' : 'smooth'}));
+}
+
+// ---------- סיכום לפני סיום ----------
+function renderReview() {
+  $('#switch').hidden = true;
+  const empty = QL.filter(q => !(S.v.answers[q.id] || '').trim()).length;
+  const sections = ST.map((s, si) => `<h2>תחנה ${si + 1}: ${esc(s.title)}</h2>` + s.qs.map(q => {
+    const a = (S.v.answers[q.id] || '').trim(), qi = QL.findIndex(x => x.id === q.id);
+    return `<div class="ans"><div class="aq">${esc(q.text)}</div><div class="at${a ? '' : ' empty'}">${a ? esc(a) : 'לא נכתב'}</div><button data-go="${qi}">${a ? 'לערוך' : 'לכתוב עכשיו'}</button></div>`;
+  }).join('')).join('');
+  app.innerHTML = `${lineHTML(3, 0, true)}${signHTML(ICON.check, 'סוף הקו', 'עוד מבט אחד על מה שכתבת, ואז מסיימים.', S.lastStation !== 9)}
+    <div class="review">${sections}</div>
+    <p class="note">${empty ? `${empty === 1 ? 'שאלה אחת נשארה ריקה' : `${empty} שאלות נשארו ריקות`}. אפשר לחזור אליהן, ואפשר לסיים גם ככה. ` : ''}אחרי הסיום התשובות ננעלות, כי מהן מציירים את המפה.</p>`;
+  S.lastStation = 9; animateLine();
+  bar.hidden = false;
+  barIn.innerHTML = `<button class="btn btn-ghost" id="back">חזרה</button><button class="btn btn-go" id="fin">סיימתי ${ICON.arrow}</button>`;
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { S.qi = +b.dataset.go; S.mode = 'write'; store(); renderQ(); scrollTo({top:0}); });
+  $('#back').onclick = () => { S.qi = QL.length - 1; store(); renderQ(); };
+  $('#fin').onclick = async () => {
+    $('#fin').disabled = true;
+    const ok = await flush();
+    if (!ok) { $('#fin').disabled = false; return alertNet(); }
+    try { S.v = await call('finish'); store(); scrollTo({top:0}); renderDone(); }
+    catch { $('#fin').disabled = false; alertNet(); }
+  };
+}
+function alertNet() { const n = app.querySelector('.note'); if (n) n.textContent = 'אין חיבור כרגע, ולכן עוד לא שלחנו. מנסים שוב בעוד רגע.'; }
+
+// ---------- אחרי הסיום ----------
+let poll = null;
+function renderDone() {
+  $('#switch').hidden = true;
+  const v = S.v, p = v.partners || [];
+  let step = '';
+  if (!v.card && !p.length) {
+    step = `<section class="step" id="cardStep"><h2>עכשיו לגלויה</h2>
+      <p>על השולחן בחדר מחכות גלויות. הגיע הזמן לקום ולבחור אחת, כזאת שמזכירה לך משהו מהמסע.</p>
+      <div class="field" style="margin-top:12px"><label for="cardIn">מה רואים בגלויה שבחרת?</label>
+      <input type="text" id="cardIn" maxlength="80" placeholder="למשל: סנאי בפארק"><small>כמה מילים מספיקות. כך יהיה קל למצוא אותך.</small></div>
+      <button class="btn btn-go" id="cardGo">בחרתי גלויה ${ICON.arrow}</button><p class="err-msg" id="cerr"></p></section>`;
+  } else if (!p.length) {
+    const waited = v.wait_since ? (Date.now() - new Date(v.wait_since)) / 1000 : 0;
+    step = `<section class="step"><h2>מחפשים לך שותף לשיחה</h2>
+      <p>ברגע שעוד מישהו יבחר גלויה, נחבר ביניכם. בינתיים אפשר להסתכל שוב על הגלויה.</p><div class="ride" aria-hidden="true"><span></span></div>
+      ${waited > 60 ? `<p style="margin-top:14px">כרגע אין מי שמחכה. אפשר להצטרף לזוג האחרון ולשוחח בשלושה.</p><button class="btn btn-line" id="trio">להצטרף לזוג האחרון</button>` : ''}</section>`;
+  } else {
+    step = `<section class="step"><h2>${p.length > 1 ? 'השותפים שלך לשיחה' : 'השותף שלך לשיחה'}</h2>
+      ${p.map(x => `<div class="partner">${x.avatar ? `<img src="${avImg(x.avatar)}" alt="">` : `<span class="ini" aria-hidden="true">${esc((x.name || '?').trim()[0])}</span>`}<div><div class="pn">${esc(x.name)}</div>${x.card ? `<div class="pc">עם הגלויה: ${esc(x.card)}</div>` : ''}</div></div>`).join('')}
+      <p>מצאו זה את זה בחדר, וספרו זה לזה למה בחרתם את הגלויה שבחרתם ומה היא מזכירה לכם מהמסע.</p></section>`;
+  }
+  const map = v.map
+    ? `<a class="map-frame" href="${esc(v.map.url)}" target="_blank" rel="noopener"><img src="${esc(v.map.url)}" alt="מפה מאוירת של מסע הגיבור שלי בלונדון"></a>
+       <div class="row"><a class="btn btn-go" href="${esc(v.map.download)}" download>להוריד את המפה</a><a class="btn btn-line" href="${esc(v.map.url)}" target="_blank" rel="noopener">לפתוח בגדול</a></div>
+       ${(v.redraws || 0) < 2 ? `<p class="hint" style="margin-top:12px">${ICON.pencil}<span>יצא במפה מספר כפול או מילה משובשת? אפשר לבקש ציור חדש${v.redraws ? ' (נשאר עוד ניסיון אחד)' : ''}. <button class="linkish" id="redraw">לצייר מחדש</button></span></p>` : ''}`
+    : v.map_status === 'failed'
+      ? `<p>הציור נתקע. הצוות כבר רואה את זה וידאג למפה.</p>`
+      : `<div class="map-wait"><span class="spin" aria-hidden="true"></span><span>${v.ahead ? `לפניך בתור עוד ${v.ahead}. ` : ''}המפה מצוירת לפי מה שכתבת. זה לוקח כדקה או שתיים, והיא תופיע כאן לבד.</span></div>`;
+  const link = location.origin + location.pathname + (TEST ? '?test=1' : '') + '#t=' + S.token;
+  const mine = QL.map(q => `<div class="ans"><div class="aq">${esc(q.text)}</div><div class="at${(v.answers[q.id]||'').trim() ? '' : ' empty'}">${esc((v.answers[q.id] || '').trim() || 'לא נכתב')}</div></div>`).join('');
+  app.innerHTML = `${lineHTML(3, 0, true)}${signHTML(ICON.check, `תודה, ${first()}`, 'עברת את כל ארבע התחנות.', false)}
+    ${step}
+    <section class="step"><h2>המסע שלך ללונדון</h2>${map}</section>
+    <section class="step"><h2>הקישור האישי שלך</h2><p>הקישור פותח את המפה ואת מה שכתבת, מכל מכשיר. כדאי לשמור אותו.</p>
+      <div class="link-box"><input type="text" readonly value="${esc(link)}" aria-label="הקישור האישי"><button class="btn btn-line" id="copy">העתקה</button></div>
+      <details class="mine"><summary>מה כתבתי</summary>${mine}</details></section>
+    <p class="foot">אדוות · מחזור ז׳</p>`;
+  bar.hidden = true;
+  $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(link); $('#copy').textContent = 'הועתק'; } catch { app.querySelector('.link-box input').select(); } };
+  const cg = $('#cardGo');
+  if (cg) cg.onclick = async () => {
+    const card = $('#cardIn').value.trim();
+    if (!card) { $('#cerr').textContent = 'כמה מילים על הגלויה, ואפשר להמשיך.'; $('#cardIn').focus(); return; }
+    cg.disabled = true;
+    try { S.v = await call('card', {card}); renderDone(); } catch { cg.disabled = false; $('#cerr').textContent = 'אין חיבור כרגע. מנסים שוב.'; }
+  };
+  const rd = $('#redraw');
+  if (rd) rd.onclick = async () => { rd.disabled = true; try { S.v = await call('redraw'); renderDone(); } catch { rd.disabled = false; } };
+  const tr = $('#trio');
+  if (tr) tr.onclick = async () => { tr.disabled = true; try { S.v = await call('trio'); renderDone(); } catch { tr.disabled = false; } };
+  clearTimeout(poll);
+  const needPair = v.card && !p.length, needMap = !v.map && v.map_status !== 'failed';
+  if (needPair || needMap) poll = setTimeout(doneTick, 4000);
+}
+async function doneTick() {
+  const v = S.v, needPair = v.card && !(v.partners || []).length;
+  try {
+    const nv = await call(needPair ? 'pair' : 'get');
+    const gotPartner = !(v.partners || []).length && (nv.partners || []).length, gotMap = !v.map && nv.map;
+    const changed = JSON.stringify([nv.partners, !!nv.map, nv.ahead, nv.map_status]) !== JSON.stringify([v.partners, !!v.map, v.ahead, v.map_status]);
+    const waitedNow = nv.wait_since && (Date.now() - new Date(nv.wait_since)) / 1000 > 60 && !app.querySelector('#trio');
+    const typing = document.activeElement && document.activeElement.id === 'cardIn';
+    S.v = nv;
+    if (gotPartner) $('#sr').textContent = 'נמצא לך שותף לשיחה.'; else if (gotMap) $('#sr').textContent = 'המפה שלך מוכנה.';
+    if ((changed || waitedNow) && !typing) renderDone(); else renderDoneLater();
+  } catch { renderDoneLater(); }
+}
+function renderDoneLater() { clearTimeout(poll); poll = setTimeout(doneTick, 4000); }
+
+// ---------- עלייה ----------
+(async function boot() {
+  if (TEST) $('#testBadge').hidden = false;
+  const m = location.hash.match(/t=([a-f0-9]+)/);
+  const saved = restore();
+  S.token = m ? m[1] : saved.token || null;
+  if (saved.token && saved.token === S.token) { S.qi = saved.qi || 0; S.mode = saved.mode || 'write'; S.follow = saved.follow || {}; S.adds = saved.adds || {}; }
+  if (!S.token) return renderStart();
+  app.innerHTML = `<div class="map-wait" style="padding:40px 0"><span class="spin"></span><span>טוען...</span></div>`;
+  try {
+    S.v = await call('get');
+    const p = pending(); for (const k in p) S.v.answers[k] = p[k].text;
+    if (m && saved.token !== S.token) { S.mode = S.v.mode || 'write'; S.qi = Math.max(0, QL.findIndex(q => !(S.v.answers[q.id] || '').trim())); if (S.qi < 0) S.qi = QL.length; }
+    store();
+    if (!location.hash.includes('t=')) history.replaceState(null, '', location.pathname + location.search + '#t=' + S.token);
+    if (S.v.finished) { localStorage.removeItem(pendKey); renderDone(); } else { flush(); renderQ(true); }
+  } catch (e) {
+    if (e.status === 404) { localStorage.removeItem(LS); localStorage.removeItem(pendKey); S.token = null; history.replaceState(null, '', location.pathname + location.search); renderStart(); }
+    else app.innerHTML = `<p class="note" style="margin-top:40px">אין חיבור כרגע. בודקים את הרשת ומרעננים את הדף.</p>`;
+  }
+})();
+</script>
+</body>
+</html>
