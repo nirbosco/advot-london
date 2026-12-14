@@ -34,6 +34,8 @@ table{width:100%;border-collapse:collapse;background:var(--paper);border:1px sol
 th,td{text-align:start;padding:9px 12px;border-bottom:1px solid #E3E8EE;vertical-align:middle;font-size:15px}
 th{background:#F5F7FA;color:var(--muted);font-weight:500;font-size:14px}
 tr:last-child td{border-bottom:0}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+td b,.tag,.maplink{white-space:nowrap}
 .num{font-family:Montserrat,sans-serif;font-variant-numeric:tabular-nums}
 .prog{display:inline-flex;gap:3px;vertical-align:middle}
 .prog i{width:9px;height:9px;border-radius:50%;background:#D3DAE3}
@@ -58,6 +60,7 @@ h2{font-size:18px;color:var(--navy);margin:26px 0 10px}
 <header><div class="wrap"><h1>עמדת מנחה<span id="sub">חוזרים ללונדון</span></h1>
   <div class="tools" id="tools" hidden>
     <button class="b" id="tgl"></button>
+    <button class="b" id="ai" aria-pressed="true"></button>
     <button class="b solid" id="csv">ייצוא לניתוח, בלי שמות</button>
   </div></div></header>
 <main class="wrap" id="app"></main>
@@ -90,6 +93,7 @@ async function load() {
   if (sig === lastSig) { timer = setTimeout(load, 5000); return; }
   lastSig = sig;
   $('#tools').hidden = false;
+  if (!aiLoaded) { aiLoaded = true; call('admin_chat').then(r => { aiOn = r.chat_ai !== 'off'; aiLabel(); }).catch(() => { aiLoaded = false; }); }
   $('#tgl').textContent = test ? 'חזרה לנתונים האמיתיים' : 'נתוני בדיקה';
   $('#sub').textContent = test ? 'נתוני בדיקה' : 'חוזרים ללונדון';
   const P = d.people;
@@ -106,8 +110,10 @@ async function load() {
       p.wait_since && p.pair_group == null ? `<button class="b small" data-a="admin_trio" data-id="${p.id}">לצרף לזוג האחרון</button>` : '',
       p.pair_group != null ? `<button class="b small" data-a="admin_unpair" data-id="${p.id}">להוציא מהזוג</button>` : '',
       ['ready','failed'].includes(p.map_status) ? `<button class="b small" data-a="admin_regenerate" data-id="${p.id}" data-keep="1">ציור חדש</button>` : '',
+      `<button class="b small" data-a="admin_reset" data-id="${p.id}" data-ask="לאפס את ${esc(p.name)}? כל מה שכתב/ה, הגלויה, הזוג והמפה יימחקו, והקישור האישי יפתח שוב מההתחלה.">לאפס</button>`,
+      `<button class="b small warn" data-a="admin_delete" data-id="${p.id}" data-ask="למחוק את ${esc(p.name)} לגמרי? אי אפשר לשחזר.">למחוק</button>`,
     ].join(' ');
-    return `<tr><td class="num">${p.num}</td><td><b>${esc(p.name)}</b></td><td class="hide-s">${p.mode === 'chat' ? 'שיחה' : 'כתיבה'}</td><td><span class="prog">${dots}</span> <span class="num muted">${p.answered}/${d.total}</span></td><td>${st}</td><td class="hide-s">${esc(p.card || '')}</td><td>${mp}</td><td>${acts}</td></tr>`;
+    return `<tr><td class="num">${p.num}</td><td><b>${esc(p.name)}</b></td><td class="hide-s">${p.mode === 'chat' ? 'שיחה' : 'כתיבה'}</td><td><span class="prog">${dots}</span> <span class="num muted">${p.answered}/${d.total}</span></td><td>${st}</td><td class="hide-s">${esc(p.card || '')}</td><td>${mp}</td><td><div class="acts">${acts}</div></td></tr>`;
   };
   $('#app').innerHTML = `<div class="board" role="list">
       <div role="listitem"><b>${P.length}</b><span>נכנסו</span></div>
@@ -121,18 +127,25 @@ async function load() {
     ${P.length ? `<table><thead><tr><th>#</th><th>שם</th><th class="hide-s">דרך</th><th>התקדמות</th><th>מצב</th><th class="hide-s">גלויה</th><th>מפה</th><th></th></tr></thead><tbody>${P.map(row).join('')}</tbody></table>` : `<p class="muted">עוד אף אחד לא נכנס. הקישור למשתתפים: london.hotam.tech/reflect</p>`}
     ${test && P.length ? `<p style="margin-top:20px"><button class="b small warn" id="wipe">למחוק את כל נתוני הבדיקה</button></p>` : ''}
     <p class="muted" style="margin:24px 0">מתעדכן לבד כל חמש שניות.</p>`;
-  $('#app').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { b.disabled = true; await call(b.dataset.a, {id:b.dataset.id, keep_text:!!b.dataset.keep}).catch(() => {}); lastSig = ''; load(); });
+  $('#app').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { if (b.dataset.ask && !confirm(b.dataset.ask)) return; b.disabled = true; await call(b.dataset.a, {id:b.dataset.id, keep_text:!!b.dataset.keep}).catch(() => {}); lastSig = ''; load(); });
   const w = $('#wipe'); if (w) w.onclick = async () => { if (confirm('למחוק את כל משתתפי הבדיקה והמפות שלהם?')) { await call('admin_delete_tests'); lastSig = ''; load(); } };
   timer = setTimeout(load, 5000);
 }
 
+let aiOn = true;
+const aiLabel = () => { $('#ai').textContent = aiOn ? 'שיחה חכמה: פועלת' : 'שיחה חכמה: כבויה, לפי תסריט'; $('#ai').setAttribute('aria-pressed', aiOn); };
+let aiLoaded = false;
+$('#ai').onclick = async () => {
+  if (aiOn && !confirm('לכבות את השיחה החכמה? המלווים ימשיכו לפי התסריט הקבוע.')) return;
+  const r = await call('admin_chat', {set: aiOn ? 'off' : 'on'}); aiOn = r.chat_ai !== 'off'; aiLabel();
+};
 $('#tgl').onclick = () => { test = !test; lastSig = ''; history.replaceState(null, '', location.pathname + (test ? '?test=1' : '') + location.hash); load(); };
 $('#csv').onclick = async () => {
   const d = await call('admin_export');
   const ids = d.questions.map(q => q[0]);
-  const head = ['מספר משתתף', 'דרך', 'מלווה', 'התחיל', 'סיים', 'זוג', ...d.questions.map((q, i) => `${q[0]} ${QN[i]}`), ...ids.map(id => `${id} נכתב ב`)];
+  const head = ['מספר משתתף', 'דרך', 'מלווה', 'התחיל', 'סיים', 'זוג', ...d.questions.map((q, i) => `${q[0]} ${QN[i]}`), ...ids.map(id => `${id} נכתב ב`), ...ids.map(id => `${id} שאלות ההמשך של המלווה`)];
   const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const lines = [head.map(cell).join(',')].concat(d.rows.map(r => [r.num, r.mode === 'chat' ? 'שיחה' : 'כתיבה', r.avatar || '', r.created_at, r.finished_at || '', r.pair_group ?? '', ...ids.map(id => (r.answers || {})[id] || ''), ...ids.map(id => ((r.answer_modes || {})[id] === 'chat' ? 'שיחה' : (r.answers || {})[id] ? 'כתיבה' : ''))].map(cell).join(',')));
+  const lines = [head.map(cell).join(',')].concat(d.rows.map(r => [r.num, r.mode === 'chat' ? 'שיחה' : 'כתיבה', r.avatar || '', r.created_at, r.finished_at || '', r.pair_group ?? '', ...ids.map(id => (r.answers || {})[id] || ''), ...ids.map(id => ((r.answer_modes || {})[id] === 'chat' ? 'שיחה' : (r.answers || {})[id] ? 'כתיבה' : '')), ...ids.map(id => ((r.chat_log || {})[id] || []).filter(x => x.r === 'ai' && x.k === 'follow').map(x => x.t).join(' | '))].map(cell).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `חוזרים-ללונדון-תשובות${test ? '-בדיקה' : ''}.csv`; a.click();
 };

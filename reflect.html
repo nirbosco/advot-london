@@ -125,6 +125,8 @@ input[type=text]:focus{outline:none;border-color:var(--line);box-shadow:0 0 0 3p
 .msg.q-msg .bubble{font-weight:700;font-size:18px;background:#E6EEFB;border-color:#BCD0EF;color:var(--navy)}
 .msg.q-msg .bubble small{display:block;font-weight:500;font-size:14px;color:var(--muted);margin-bottom:2px}
 .msg.enter{animation:min .4s var(--ease)}
+.bubble .wait{letter-spacing:3px;color:var(--muted)}
+.chip.ghost{background:transparent;border-color:transparent;color:var(--line-dk);text-decoration:underline;text-underline-offset:3px}
 @keyframes min{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .msg .edit{display:block;margin-top:6px;font-size:14px;color:#C9D6F0;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding-inline-start:44px}
@@ -249,7 +251,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const app = $('#app'), bar = $('#bar'), barIn = $('#barIn');
 
 let S = { token:null, v:null, qi:0, mode:'write', follow:{}, adds:{}, lastStation:-1 };
-const store = () => localStorage.setItem(LS, JSON.stringify({token:S.token, qi:S.qi, mode:S.mode, follow:S.follow, adds:S.adds}));
+const store = () => localStorage.setItem(LS, JSON.stringify({token:S.token, qi:S.qi, mode:S.mode, follow:S.follow, done:!!(S.v && S.v.finished)}));
 const restore = () => { try { return JSON.parse(localStorage.getItem(LS)||'{}'); } catch { return {}; } };
 
 async function call(action, data = {}) {
@@ -417,7 +419,17 @@ function renderQ(fresh) {
 }
 
 // ---------- שיחה ----------
+// השאלות קבועות. המלווה עונה דרך השרת: שאלת המשך אחת, או אישור ומעבר לשאלה הבאה.
+let chatBusy = false, advanceTimer = null;
+function logFor(qid) {
+  const ans = (S.v.answers[qid] || '').trim();
+  const log = (S.v.chat && S.v.chat[qid]) || [];
+  const mine = log.filter(x => x.r === 'me').map(x => x.t).join('\n').trim();
+  if (log.length && mine === ans) return log;
+  return ans ? [{r:'me', t:ans}] : [];   // נכתב או נערך בכתיבה: מציגים את התשובה כמו שהיא
+}
 function renderChat(head, slide) {
+  clearTimeout(advanceTimer);
   const q = QL[S.qi], si = q.si, st = ST[si];
   const av = S.v.avatar;
   const them = (html, cls = '') => `<div class="msg ${cls}"><img class="av" src="${avImg(av)}" alt="${esc(avName(av))}"><div class="bubble">${html}</div></div>`;
@@ -425,25 +437,23 @@ function renderChat(head, slide) {
   let h = '';
   if (si === 0) h += them(esc(`${first()}, נעבור יחד על ארבע תחנות מהמסע. אני אשאל, ${G('ואת','ואתה')} עונה במילים שלך. מה ש${G('תכתבי','תכתוב')} נשמר בדיוק כך.`));
   h += them(esc(`תחנה ${si + 1}: ${st.title}. ${st.lead}`));
-  let chips = '';
+  let composing = false, chips = '';
+  const prevChip = S.qi > 0 ? `<button class="chip ghost" data-act="back">לשאלה הקודמת</button>` : '';
+  const nextLabel = S.qi === QL.length - 1 ? 'לסיכום' : 'לשאלה הבאה';
   for (const x of QL.filter(x => x.si === si && QL.indexOf(x) <= S.qi)) {
-    const xi = QL.indexOf(x), ans = (S.v.answers[x.id] || '').trim();
-    h += them('<small>השאלה:</small>' + esc(x.text), 'q-msg' + (xi === S.qi && !ans ? ' enter' : ''));
-    if (ans) h += me(ans, xi);
-    if (xi === S.qi) {
-      if (!ans) chips = `<button class="chip" data-act="skip">לדלג על השאלה</button>`;
-      else if (S.follow[x.id] === 'add') h += them(esc(`${G('כתבי','כתוב')}, וזה יתווסף לתשובה.`), 'enter');
-      else {
-        const n = S.adds[x.id] || 0;
-        h += them(esc(n ? 'נוסף. ממשיכים?' : x.hint), 'enter');
-        chips = `<button class="chip" data-act="add">להוסיף עוד</button><button class="chip solid" data-act="next">${S.qi === QL.length - 1 ? 'לסיכום' : 'לשאלה הבאה'}</button>`;
-      }
-    }
+    const xi = QL.indexOf(x), log = logFor(x.id), cur = xi === S.qi;
+    h += them('<small>השאלה:</small>' + esc(x.text), 'q-msg' + (cur && !log.length ? ' enter' : ''));
+    log.forEach((m, k) => { h += m.r === 'me' ? me(m.t, xi) : them(esc(m.t), cur && k === log.length - 1 ? 'enter' : ''); });
+    if (!cur) continue;
+    const last = log[log.length - 1];
+    if (chatBusy) { h += them('<span class="wait">…</span>', 'enter'); }
+    else if (!log.length) { composing = true; chips = prevChip + `<button class="chip" data-act="next">לדלג על השאלה</button>`; }
+    else if (S.follow[x.id] === 'add') { h += them(esc(`${G('כתבי','כתוב')}, וזה יתווסף לתשובה.`), 'enter'); composing = true; chips = prevChip + `<button class="chip" data-act="next">${nextLabel}</button>`; }
+    else if (last.r === 'ai' && last.k === 'follow') { composing = true; chips = prevChip + `<button class="chip" data-act="next">${nextLabel}</button>`; }
+    else { chips = prevChip + `<button class="chip" data-act="add">להוסיף עוד</button><button class="chip solid" data-act="next">${nextLabel}</button>`; }
   }
   app.innerHTML = `${head}<div class="thread" id="thread">${h}${chips ? `<div class="chips">${chips}</div>` : ''}</div><p class="saved" id="saved" aria-live="polite"></p>`;
   animateLine();
-  const ans = (S.v.answers[q.id] || '').trim();
-  const composing = !ans || S.follow[q.id] === 'add';
   bar.hidden = !composing;
   barIn.innerHTML = composing
     ? `<div class="composer" style="flex:1"><textarea id="cm" rows="1" aria-label="התשובה שלך" placeholder="${G('כתבי','כתוב')} כאן..."></textarea><button class="send" id="sendB" aria-label="שליחה" disabled>${ICON.send}</button></div>`
@@ -452,21 +462,40 @@ function renderChat(head, slide) {
     const cm = $('#cm'), sb = $('#sendB');
     cm.oninput = () => { cm.style.height = 'auto'; cm.style.height = Math.min(cm.scrollHeight, innerHeight * .4) + 'px'; sb.disabled = !cm.value.trim(); };
     cm.onkeydown = e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sb.click(); };
-    sb.onclick = () => {
-      const t = cm.value.trim(); if (!t) return;
-      const prev = (S.v.answers[q.id] || '').trim();
-      setAnswer(q.id, prev ? prev + '\n' + t : t, 'chat');
-      if (prev) S.adds[q.id] = (S.adds[q.id] || 0) + 1;
-      delete S.follow[q.id]; store(); flush(); renderQ();
-    };
+    sb.onclick = () => sendTurn(q, cm.value.trim());
   }
   app.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
     const act = b.dataset.act;
     if (act === 'add') { S.follow[q.id] = 'add'; store(); renderQ(); setTimeout(() => $('#cm')?.focus(), 50); }
-    if (act === 'next' || act === 'skip') { S.qi++; store(); renderQ(); }
+    if (act === 'next') { delete S.follow[q.id]; S.qi++; store(); renderQ(); }
+    if (act === 'back') { delete S.follow[q.id]; S.qi--; store(); renderQ(); }
   });
-  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { S.qi = +b.dataset.edit; S.mode = 'write'; store(); renderQ(); });
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { S.qi = +b.dataset.edit; S.mode = 'write'; store(); call('prefs', {mode:'write'}).catch(() => {}); renderQ(); });
   requestAnimationFrame(() => scrollTo({top: document.documentElement.scrollHeight, behavior: RM ? 'auto' : 'smooth'}));
+}
+async function sendTurn(q, t) {
+  if (!t || chatBusy) return;
+  await flush();
+  const prev = (S.v.answers[q.id] || '').trim();
+  S.v.chat = S.v.chat || {};
+  S.v.chat[q.id] = [...logFor(q.id), {r:'me', t}];   // מוצג מיד, גם לפני שהמלווה עונה
+  S.v.answers[q.id] = prev ? prev + '\n' + t : t;
+  delete S.follow[q.id]; store();
+  chatBusy = true; renderQ();
+  try {
+    const r = await call('turn', {qid:q.id, text:t});
+    S.v.answers = r.answers; S.v.chat = r.chat;
+    chatBusy = false; renderQ();
+    if (!r.followup) advanceTimer = setTimeout(() => { if (QL[S.qi] === q && S.mode === 'chat') { S.qi++; store(); renderQ(); } }, 1800);
+  } catch (e) {
+    chatBusy = false;
+    if (e.status === 409) return renderQ();
+    // אין חיבור: התשובה נשמרת בתור, והמלווה ממשיך לפי התסריט
+    setAnswer(q.id, S.v.answers[q.id], 'chat');
+    const followed = (S.v.chat[q.id] || []).some(x => x.r === 'ai');
+    S.v.chat[q.id].push(followed ? {r:'ai', t:'נשמר אצלך, ונשלח כשהחיבור יחזור.', k:'ack'} : {r:'ai', t:q.hint, k:'follow'});
+    renderQ();
+  }
 }
 
 // ---------- סיכום לפני סיום ----------
@@ -554,6 +583,7 @@ async function doneTick() {
   const v = S.v, needPair = v.card && !(v.partners || []).length;
   try {
     const nv = await call(needPair ? 'pair' : 'get');
+    if (!nv.finished) { S.v = nv; S.qi = 0; S.follow = {}; store(); return renderQ(true); }   // אופס בידי המנחה
     const gotPartner = !(v.partners || []).length && (nv.partners || []).length, gotMap = !v.map && nv.map;
     const changed = JSON.stringify([nv.partners, !!nv.map, nv.ahead, nv.map_status]) !== JSON.stringify([v.partners, !!v.map, v.ahead, v.map_status]);
     const waitedNow = nv.wait_since && (Date.now() - new Date(nv.wait_since)) / 1000 > 60 && !app.querySelector('#trio');
@@ -561,7 +591,7 @@ async function doneTick() {
     S.v = nv;
     if (gotPartner) $('#sr').textContent = 'נמצא לך שותף לשיחה.'; else if (gotMap) $('#sr').textContent = 'המפה שלך מוכנה.';
     if ((changed || waitedNow) && !typing) renderDone(); else renderDoneLater();
-  } catch { renderDoneLater(); }
+  } catch (e) { if (e.status === 404) return location.reload(); renderDoneLater(); }
 }
 function renderDoneLater() { clearTimeout(poll); poll = setTimeout(doneTick, 4000); }
 
@@ -576,8 +606,10 @@ function renderDoneLater() { clearTimeout(poll); poll = setTimeout(doneTick, 400
   app.innerHTML = `<div class="map-wait" style="padding:40px 0"><span class="spin"></span><span>טוען...</span></div>`;
   try {
     S.v = await call('get');
+    // המנחה איפס את המשתתף: מתחילים מההתחלה
+    if (!S.v.finished && !Object.values(S.v.answers).some(a => String(a || '').trim()) && (S.qi > 0 || saved.done)) { localStorage.removeItem(pendKey); S.qi = 0; S.follow = {}; }
     const p = pending(); for (const k in p) S.v.answers[k] = p[k].text;
-    if (m && saved.token !== S.token) { S.mode = S.v.mode || 'write'; S.qi = Math.max(0, QL.findIndex(q => !(S.v.answers[q.id] || '').trim())); if (S.qi < 0) S.qi = QL.length; }
+    if (m && saved.token !== S.token) { S.mode = S.v.mode || 'write'; const fi = QL.findIndex(q => !(S.v.answers[q.id] || '').trim()); S.qi = fi < 0 ? QL.length : fi; }
     store();
     if (!location.hash.includes('t=')) history.replaceState(null, '', location.pathname + location.search + '#t=' + S.token);
     if (S.v.finished) { localStorage.removeItem(pendKey); renderDone(); } else { flush(); renderQ(true); }
