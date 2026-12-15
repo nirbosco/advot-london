@@ -66,7 +66,7 @@ h2{font-size:18px;color:var(--navy);margin:26px 0 10px}
 <main class="wrap" id="app"></main>
 <script>
 const API = 'https://ndrhiikczkbosentclnh.supabase.co/functions/v1/refl';
-const QN = ['רגע ראשון','רגע שני','מה הנחתי לפני','מקרה שהפתיע','התפיסה והתפקיד','ידע וכלים','מה סיפרתי','מה למדתי על עצמי','הקבוצה בשבילי','המסע בשביל הקבוצה'];
+const QN = ['רגע ראשון','רגע שני','מה הנחתי לפני','מקרה שהפתיע','התפיסה והתפקיד','ידע וכלים','מה סיפרתי','מה למדתי על עצמי','הקבוצה בשבילי','המסע עבור הקבוצה'];
 let key = (location.hash.match(/k=([a-f0-9]+)/) || [])[1] || sessionStorage.getItem('refl-k');
 let test = new URLSearchParams(location.search).has('test');
 const $ = s => document.querySelector(s);
