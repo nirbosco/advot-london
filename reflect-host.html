@@ -113,7 +113,7 @@ async function load() {
       `<button class="b small" data-a="admin_reset" data-id="${p.id}" data-ask="לאפס את ${esc(p.name)}? כל מה שכתב/ה, הגלויה, הזוג והמפה יימחקו, והקישור האישי יפתח שוב מההתחלה.">לאפס</button>`,
       `<button class="b small warn" data-a="admin_delete" data-id="${p.id}" data-ask="למחוק את ${esc(p.name)} לגמרי? אי אפשר לשחזר.">למחוק</button>`,
     ].join(' ');
-    return `<tr><td class="num">${p.num}</td><td><b>${esc(p.name)}</b></td><td class="hide-s">${p.mode === 'chat' ? 'שיחה' : 'כתיבה'}</td><td><span class="prog">${dots}</span> <span class="num muted">${p.answered}/${d.total}</span></td><td>${st}</td><td class="hide-s">${esc(p.card || '')}</td><td>${mp}</td><td><div class="acts">${acts}</div></td></tr>`;
+    return `<tr><td class="num">${p.num}</td><td><b>${esc(p.name)}</b></td><td class="hide-s">${p.mode === 'chat' ? 'שיחה' : 'כתיבה'}</td><td><span class="prog">${dots}</span> <span class="num muted">${p.answered}/${d.total}</span></td><td>${st}</td><td>${mp}</td><td><div class="acts">${acts}</div></td></tr>`;
   };
   $('#app').innerHTML = `<div class="board" role="list">
       <div role="listitem"><b>${P.length}</b><span>נכנסו</span></div>
@@ -124,7 +124,7 @@ async function load() {
     </div>
     ${Object.keys(groups).length ? `<h2>זוגות</h2><div class="pairs">${Object.entries(groups).map(([g, ps]) => `<div class="pair"><b>${g}</b>${ps.map(x => esc(x.name)).join(' · ')}</div>`).join('')}</div>` : ''}
     <h2>משתתפים</h2>
-    ${P.length ? `<table><thead><tr><th>#</th><th>שם</th><th class="hide-s">דרך</th><th>התקדמות</th><th>מצב</th><th class="hide-s">גלויה</th><th>מפה</th><th></th></tr></thead><tbody>${P.map(row).join('')}</tbody></table>` : `<p class="muted">עוד אף אחד לא נכנס. הקישור למשתתפים: london.hotam.tech/reflect</p>`}
+    ${P.length ? `<table><thead><tr><th>#</th><th>שם</th><th class="hide-s">דרך</th><th>התקדמות</th><th>מצב</th><th>מפה</th><th></th></tr></thead><tbody>${P.map(row).join('')}</tbody></table>` : `<p class="muted">עוד אף אחד לא נכנס. הקישור למשתתפים: london.hotam.tech/reflect</p>`}
     ${test && P.length ? `<p style="margin-top:20px"><button class="b small warn" id="wipe">למחוק את כל נתוני הבדיקה</button></p>` : ''}
     <p class="muted" style="margin:24px 0">מתעדכן לבד כל חמש שניות.</p>`;
   $('#app').querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { if (b.dataset.ask && !confirm(b.dataset.ask)) return; b.disabled = true; await call(b.dataset.a, {id:b.dataset.id, keep_text:!!b.dataset.keep}).catch(() => {}); lastSig = ''; load(); });
